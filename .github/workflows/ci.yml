@@ -30,3 +30,18 @@ jobs:
       # 警告はエラーにしない（AGENTS.mdの「プラグイン配布の検証」）。版を上げるときは警告の内容を見直す
       - name: プラグインのマニフェストの検証
         run: ci/plugin-validate/node_modules/.bin/claude plugin validate .
+
+  # ルールごとの誤例と正例を検査する（tests/cases/README.md）。score.mjsが初回にtextlintとmarkdownlint-cli2を入れる
+  cases:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: ルールのケース集の検査
+        run: node tests/run-cases.mjs

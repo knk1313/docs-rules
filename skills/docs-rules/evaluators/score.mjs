@@ -118,8 +118,14 @@ function loadRules() {
     for (const { line } of linesOutsideCode(readFileSync(path, "utf8"))) {
       const heading = line.match(/^### ([A-Z]+-\d{3}) (.+)$/);
       if (heading) {
-        current = { id: heading[1], summary: heading[2], judge: null, checkers: [] };
+        current = { id: heading[1], summary: heading[2], judge: null, severity: null, confidence: null, checkers: [] };
         rules.set(current.id, current);
+        continue;
+      }
+      // 「重要度」と「確度」は、そのまま違反の severity と confidence に出す
+      const grade = line.match(/^- (重要度|確度)：(.+)$/);
+      if (grade && current) {
+        current[grade[1] === "重要度" ? "severity" : "confidence"] = grade[2].trim();
         continue;
       }
       const judge = line.match(/^- 判定：(.+)$/);
@@ -363,6 +369,7 @@ function toViolation(message, source, lines, ruleIndex) {
     // ja-no-redundant-expressionはFW-001とFW-002の両方に当たる。「〜を行う」の辞書の指摘は、FW-002として返す
     if (name === "ja-no-redundant-expression" && /行う"は冗長/.test(message.message) && ids?.includes("FW-002")) ruleId = "FW-002";
   }
+  const rule = ruleId ? ruleIndex.rules.get(ruleId) : null;
   let excerpt;
   let fix;
   let start;
@@ -377,13 +384,19 @@ function toViolation(message, source, lines, ruleIndex) {
       rangeEnd - rangeStart > 1
         ? source.slice(rangeStart, rangeEnd)
         : lineText(lines, message.line).slice(message.column - 1, message.column + 19);
-    const rule = ruleId ? ruleIndex.rules.get(ruleId) : null;
     // 直し方の候補がないときは、ルールの要約を直し方として返す。対応するルールがないときは、ツールのメッセージを返す
     fix = rule ? rule.summary : message.message.split("\n")[0];
   }
   // 該当箇所の桁（1始まり）。行の中で同じ文字列が複数あるときに、どれを指すかを区別する
   const column = start - source.lastIndexOf("\n", start - 1);
-  return { rule_id: ruleId, line: message.line, column, excerpt, fix, judge: "機械", checker };
+  // prh のメッセージは最終行にルールIDが入るため、1行目だけを返す
+  const text = message.message.split("\n")[0].trim();
+  return withGrade({ rule_id: ruleId, line: message.line, column, excerpt, fix, message: text, judge: "機械", checker }, rule);
+}
+
+/** 違反に、ルールの重要度と確度を足す。対応するルールがないときは null にする。 */
+function withGrade(violation, rule) {
+  return { ...violation, severity: rule?.severity ?? null, confidence: rule?.confidence ?? null };
 }
 
 /**
@@ -420,15 +433,21 @@ function runMarkdownlint(docs, packagesDir, ruleIndex) {
       const rule = ruleId ? ruleIndex.rules.get(ruleId) : null;
       const text = lineText(doc.lines, Number(lineNo));
       if (md === "MD034" && column && isExampleEmail(text, Number(column) - 1)) continue;
-      doc.violations.push({
-        rule_id: ruleId,
-        line: Number(lineNo),
-        column: column ? Number(column) : 1,
-        excerpt: column ? text.slice(Number(column) - 1, Number(column) + 19) : text.slice(0, 20),
-        fix: rule ? rule.summary : description,
-        judge: "機械",
-        checker,
-      });
+      doc.violations.push(
+        withGrade(
+          {
+            rule_id: ruleId,
+            line: Number(lineNo),
+            column: column ? Number(column) : 1,
+            excerpt: column ? text.slice(Number(column) - 1, Number(column) + 19) : text.slice(0, 20),
+            fix: rule ? rule.summary : description,
+            message: description,
+            judge: "機械",
+            checker,
+          },
+          rule
+        )
+      );
     }
   }
 }

@@ -63,4 +63,56 @@ function patternRule({ pattern, message, skip, outside = [] }) {
   };
 }
 
-module.exports = { textOf, escapeRegExp, fixable, trackInside, patternRule };
+// 多い方の形が、出てきた数のこの割合に満たないときは、どちらにそろえるかを決めつけない
+const MAJORITY_SHARE = 0.7;
+
+/**
+ * 文書の中で、同じものを表す複数の形（「〜」と「～」など）が混ざっていないかを見るルールを作る。
+ * 文書を読み終えた後に形ごとの数を比べ、少ない方の形の箇所を指摘する。
+ * - 多い方が7割以上のときは、多い方に直す候補を返す
+ * - 7割に満たないときは候補を返さず、どちらにそろえるかを利用者に確かめるよう、メッセージに書く
+ * - 数が同じときは、文書で先に出てきた形を多い方とみなす
+ *
+ * groups は { name, collect(text) } の配列。collect は Str の文字列を受け取り、[{ index, form }] を返す。
+ * form は、そろえる形の文字列そのもの（置き換えにそのまま使う）。
+ */
+function consistencyRule(groups) {
+  return fixable(function (context) {
+    const { Syntax, RuleError, report, getSource, fixer, locator } = context;
+    // グループごとの出現箇所（{ node, index, form }）
+    const found = groups.map(() => []);
+    return {
+      [Syntax.Str](node) {
+        const text = getSource(node);
+        groups.forEach((group, g) => {
+          for (const { index, form } of group.collect(text)) found[g].push({ node, index, form });
+        });
+      },
+      [`${Syntax.Document}:exit`]() {
+        groups.forEach((group, g) => {
+          const places = found[g];
+          const counts = new Map();
+          for (const p of places) counts.set(p.form, (counts.get(p.form) ?? 0) + 1);
+          if (counts.size < 2) return;
+          // Map は最初に入れた順を保つため、同じ数なら先に出てきた形が残る
+          let major = null;
+          for (const [form, n] of counts) if (major === null || n > counts.get(major)) major = form;
+          const total = places.length;
+          const share = counts.get(major) / total;
+          const summary = `${group.name}で「${[...counts.keys()].join("」と「")}」が混ざっている。多い方は「${major}」（${total}件中${counts.get(major)}件、${Math.round(share * 100)}%）`;
+          for (const p of places) {
+            if (p.form === major) continue;
+            const range = [p.index, p.index + p.form.length];
+            if (share >= MAJORITY_SHARE) {
+              report(p.node, new RuleError(summary, { padding: locator.range(range), fix: fixer.replaceTextRange(range, major) }));
+            } else {
+              report(p.node, new RuleError(`${summary}。多い方が7割に満たないため、どちらにそろえるかを利用者に確かめる`, { padding: locator.range(range) }));
+            }
+          }
+        });
+      },
+    };
+  });
+}
+
+module.exports = { textOf, escapeRegExp, fixable, trackInside, patternRule, consistencyRule, MAJORITY_SHARE };

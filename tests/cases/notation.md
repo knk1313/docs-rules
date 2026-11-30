@@ -1,0 +1,195 @@
+# 表記のケース
+
+[rules/notation.md](../../skills/docs-rules/rules/notation.md)のルールごとの誤例（ng）と正例（ok）。書き方は[README.md](README.md)を参照。
+
+## NOT-022
+
+```markdown ng
+Claude Code の設定を 3 か所変える。
+```
+
+```markdown ok
+Claude Codeの設定を3か所変える。
+```
+
+## NOT-023
+
+```markdown ng
+設定を 変更する。
+```
+
+```markdown ng
+データ{{U+3000}}ベースを作る。
+```
+
+```markdown ok
+設定を変更する。
+```
+
+## NOT-024
+
+```markdown ng
+設定 （初期値） を使う。
+```
+
+```markdown ok
+設定（初期値）を使う。
+```
+
+## NOT-001
+
+```markdown ng
+ｻｰﾊﾞｰを再起動する。
+```
+
+```markdown ok
+サーバーを再起動する。
+```
+
+## NOT-015
+
+```markdown ng
+手順１を見る。
+```
+
+```markdown ok
+手順1を見る。
+```
+
+## NOT-040
+
+```markdown ng
+文化審議会国語分科会報告書を読む。
+```
+
+```markdown ok
+文化審議会の国語分科会の報告書を読む。
+```
+
+## NOT-041
+
+```markdown ng
+サーバを再起動した。サーバーの設定も見た。
+```
+
+```markdown ok
+サーバーを再起動した。サーバーレスの設定も見た。
+```
+
+## NOT-042
+
+```markdown ng
+確認して下さい。
+```
+
+```markdown ng
+変更する事が出来る。
+```
+
+```markdown ok
+確認してください。
+```
+
+```markdown ok
+同じ基準で見る。賞状を頂く。
+```
+
+## NOT-043
+
+```markdown ng
+的を得た説明だった。
+```
+
+```markdown ng
+関数は値を返却する。
+```
+
+```markdown ok
+的を射た説明だった。
+```
+
+```markdown ok
+管理者以外と共有しない。
+```
+
+## NOT-002
+
+```markdown ng
+設定を変更した．
+```
+
+```markdown ok
+設定を変更した。
+```
+
+## NOT-003
+
+```markdown ng
+期限に間に合った！
+```
+
+```markdown ng
+本当か⁉ 次へ進む。
+```
+
+```markdown ok
+期限に間に合った。
+```
+
+## NOT-038
+
+```markdown ng
+設定を変える——それが近道だ。
+```
+
+```markdown ok
+設定を変えるのが近道だ。
+```
+
+## NOT-039
+
+```markdown ng
+作業が終わった🎉
+```
+
+```markdown ok
+作業が終わった。
+```
+
+```markdown ok
+## 🎉 終わった作業
+```
+
+## NOT-044
+
+```markdown ng
+設定（初期値）と設定(既定)と設定(任意)を見る。
+```
+
+```markdown ok
+設定（初期値）と設定（任意）を見る。
+```
+
+```markdown ok
+公用文作成の考え方のⅡ5ウ(イ)と（ア）を見る。
+```
+
+## NOT-045
+
+```markdown ng
+期間は1日〜3日と3日～5日である。
+```
+
+```markdown ok
+期間は1日〜3日と3日〜5日である。
+```
+
+## NOT-037
+
+```markdown ng
+設定を{{U+200B}}変える。
+```
+
+```markdown ok
+設定を変える。
+```

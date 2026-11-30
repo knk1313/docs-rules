@@ -10,7 +10,6 @@
       "no-doubled-conjunction": false,
       "ja-no-weak-phrase": false,
       "ja-no-successive-word": false,
-      "ja-no-abusage": false,
       "ja-unnatural-alphabet": false,
       "no-unmatched-pair": false,
       "ja-no-redundant-expression": { "dictOptions": { "dict6": { "disabled": true } } }
