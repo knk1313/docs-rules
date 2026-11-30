@@ -96,3 +96,143 @@ rules:
     specs:
       - from: "確認の為に"
         to: "確認のために"
+
+  # FW-004 同じ意味の語を重ねない（重言）。
+  # 公用文作成の考え方 Ⅱ5ウ(ア)の例と、意味の重なりがはっきりしているものに限る。
+  # 「被害を被る」「排気ガス」のように慣用として定着したものは、一概に誤りと言えないため入れない。
+  - expected: "最初$1"
+    pattern: "/(?:まず|一番)最初(に|は|の|から)/"
+    prh: FW-004
+    specs:
+      - from: "まず最初に設定を見る"
+        to: "最初に設定を見る"
+      - from: "一番最初の手順"
+        to: "最初の手順"
+  - expected: "最後$1"
+    pattern: "/一番最後(に|は|の)/"
+    prh: FW-004
+    specs:
+      - from: "一番最後に確かめる"
+        to: "最後に確かめる"
+  - expected: "従来"
+    pattern: "従来から"
+    prh: FW-004
+    specs:
+      - from: "従来から使っている"
+        to: "従来使っている"
+  - expected: "約$1"
+    pattern: "/約([0-9０-９]+[^\\s、。0-9０-９]{0,3}?)(?:くらい|ぐらい|ほど|程度|前後)/"
+    prh: FW-004
+    specs:
+      - from: "約20名くらい"
+        to: "約20名"
+      - from: "約3時間程度かかる"
+        to: "約3時間かかる"
+  - expected: "$1ごと"
+    pattern: "/各([一-龯々ァ-ヺー]{1,6})ごと/"
+    prh: FW-004
+    specs:
+      - from: "各都道府県ごとに"
+        to: "都道府県ごとに"
+      - from: "各ファイルごとに"
+        to: "ファイルごとに"
+  - expected: "違和感を覚え"
+    pattern: "違和感を感じ"
+    prh: FW-004
+    specs:
+      - from: "違和感を感じた"
+        to: "違和感を覚えた"
+  - expected: "後悔"
+    pattern: "後で後悔"
+    prh: FW-004
+    specs:
+      - from: "後で後悔する"
+        to: "後悔する"
+  - expected: "過半数を占め"
+    pattern: "過半数を超え"
+    prh: FW-004
+    specs:
+      - from: "過半数を超えた"
+        to: "過半数を占めた"
+  - expected: "現状"
+    pattern: "今の現状"
+    prh: FW-004
+  - expected: "未定"
+    pattern: "まだ未定"
+    prh: FW-004
+  - expected: "必要"
+    pattern: "必ず必要"
+    prh: FW-004
+  - expected: "予約"
+    pattern: "/(?:あらかじめ|予め)予約/"
+    prh: FW-004
+  - expected: "協力"
+    pattern: "一緒に協力"
+    prh: FW-004
+  - expected: "来日"
+    pattern: "日本に来日"
+    prh: FW-004
+  - expected: "頭が痛"
+    pattern: "頭痛が痛"
+    prh: FW-004
+
+  # NOT-043 誤りやすい漢字と慣用句を、正しい形で書く。
+  # ja-no-abusage の辞書にない語を補う。
+  - expected: "的を射$1"
+    pattern: "/的を得([るたてな])/"
+    prh: NOT-043
+    specs:
+      - from: "的を得た説明"
+        to: "的を射た説明"
+  - expected: "汚名返上"
+    pattern: "汚名挽回"
+    prh: NOT-043
+  - expected: "意外と$1"
+    pattern: "/以外と(簡単|難し|多|少な|早|速|遅|大き|小さ|便利|楽|面倒|手間)/"
+    prh: NOT-043
+    specs:
+      - from: "以外と簡単だった"
+        to: "意外と簡単だった"
+      - from: "管理者以外と共有しない"
+        to: "管理者以外と共有しない"
+  - expected: "ずつ"
+    pattern: "/(?<![竹手])づつ/"
+    prh: NOT-043
+    specs:
+      - from: "1つづつ確かめる"
+        to: "1つずつ確かめる"
+      - from: "少しづつ"
+        to: "少しずつ"
+  - expected: "申し訳"
+    pattern: "申し分け"
+    prh: NOT-043
+  - expected: "完璧"
+    pattern: "完壁"
+    prh: NOT-043
+  - expected: "専門"
+    pattern: "専問"
+    prh: NOT-043
+  - expected: "講義"
+    pattern: "講議"
+    prh: NOT-043
+  - expected: "絶体絶命"
+    pattern: "絶対絶命"
+    prh: NOT-043
+  - expected: "危機一髪"
+    pattern: "危機一発"
+    prh: NOT-043
+  - expected: "五里霧中"
+    pattern: "五里夢中"
+    prh: NOT-043
+  - expected: "異口同音"
+    pattern: "異口同意"
+    prh: NOT-043
+  - expected: "無我夢中"
+    pattern: "無我無中"
+    prh: NOT-043
+  - expected: "単刀直入"
+    pattern: "短刀直入"
+    prh: NOT-043
+  - expected: "興味津々"
+    pattern: "/興味(?:深々|深深)/"
+    prh: NOT-043

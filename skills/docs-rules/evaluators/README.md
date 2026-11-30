@@ -5,9 +5,10 @@
 | 置くもの | 内容 |
 | --- | --- |
 | [score.mjs](score.mjs) | 検査の入口。文書を渡すと、違反の一覧をJSONで返す |
+| [diff.mjs](diff.mjs) | 意味の差分の検査。直す前と後の文書を渡すと、数値や否定などの変わった語をJSONで返す |
 | [package.json](package.json)、[package-lock.json](package-lock.json) | 検査で使うパッケージと版。`score.mjs`はロックファイルの版のとおりにパッケージを入れる |
 | [textlintrc.json](textlintrc.json) | textlintの設定 |
-| [prh/manual.yml](prh/manual.yml) | textlint-rule-prhの辞書（FW-002の「〜を行う」「〜を実施する」、NOT-042の仮名で書く語） |
+| [prh/manual.yml](prh/manual.yml) | textlint-rule-prhの辞書（FW-002の「〜を行う」「〜を実施する」、FW-004の重言、NOT-042の仮名で書く語、NOT-043の誤字） |
 | [custom-rules/](custom-rules/) | 自前のtextlintルール |
 | [lib/rule-helpers.js](lib/rule-helpers.js) | 自前のtextlintルールが共通で使う部品 |
 | [docs-rules.markdownlint-cli2.jsonc](docs-rules.markdownlint-cli2.jsonc) | markdownlintの設定 |
@@ -18,7 +19,10 @@
 
 ```bash
 node skills/docs-rules/evaluators/score.mjs <文書のパス>...
+node skills/docs-rules/evaluators/diff.mjs <直す前の文書> <直した後の文書>
 ```
+
+`diff.mjs`の使い方と出力は、ファイルの先頭のコメントと[SKILL.md](../SKILL.md)の「意味の差分を確かめる」を参照。
 
 - 前提：Node.js 18以上とnpm。`score.mjs`は標準モジュールだけで書いてあり、利用者に事前の`npm install`を求めない
 - 文書を二つ以上渡すと、ツールの起動を1回にまとめて検査し、文書ごとの結果を配列で返す
@@ -58,8 +62,11 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
       "column": 7,
       "excerpt": " ",
       "fix": "全角文字と半角文字の間にスペースを入れない",
+      "message": "原則として、全角文字と半角文字の間にスペースを入れません。",
       "judge": "機械",
-      "checker": "textlint：ja-space-between-half-and-full-width"
+      "checker": "textlint：ja-space-between-half-and-full-width",
+      "severity": "推奨",
+      "confidence": "高"
     }
   ]
 }
@@ -73,9 +80,12 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
 | `violations[].line`、`column` | 該当箇所の行と桁（1始まり） |
 | `violations[].excerpt` | 該当箇所の文字列 |
 | `violations[].fix` | 直し方。ツールが修正候補を返したときは`「A」→「B」`の形、返さないときはルールの見出しの要約 |
+| `violations[].message` | 判定手段のメッセージ。多数派にそろえるルール（NOT-044、NOT-045）は、形ごとの数と多い方の割合をここに書く |
 | `violations[].checker` | 判定手段（`textlint：<ルール名>`、`markdownlint：MD0xx`） |
+| `violations[].severity` | ルールの重要度（「誤り」か「推奨」）。対応するルールがない指摘は`null` |
+| `violations[].confidence` | ルールの確度（「高」か「中」）。「中」は、文脈によっては違反でない箇所も指摘する。対応するルールがない指摘は`null` |
 
-- 判定手段とルールIDの対応は、実行のたびに`rules/*.md`の「判定」欄から作る。ルールを足すときに`score.mjs`を直す必要はない
+- 判定手段とルールIDの対応は、実行のたびに`rules/*.md`の「判定」欄から作る。重要度と確度も、各ルールの「重要度」「確度」欄から読む。ルールを足すときに`score.mjs`を直す必要はない
 - ja-no-redundant-expressionはFW-001とFW-002の両方に当たるため、「〜を行う」の指摘は`FW-002`、それ以外は`FW-001`で返す
 - 複数の判定手段が、同じルールIDで同じ箇所を指摘したときは1件にまとめる
 - no-doubled-joshiの指摘のうち、前の同じ助詞との間に述語があるもの（「表示が崩れる不具合が見つかった」）は外す
@@ -95,6 +105,7 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
 | --- | --- | --- |
 | [docs-rules/fw-003](custom-rules/fw-003.js) | FW-003 | 定型の前置きと結び（「いかがでしたでしょうか」「結論から言うと」など）の語の一覧 |
 | [docs-rules/grm-001](custom-rules/grm-001.js) | GRM-001 | 本文の文末を常体と敬体に分けて数え、少ない方の文末。見出し、箇条書、表、引用の中は見ない |
+| [docs-rules/grm-005](custom-rules/grm-005.js) | GRM-005 | no-doubled-joshiが見ない「の」の連続。漢字、片仮名、英数字の語を「の」で3つ以上つないだ並び |
 | [docs-rules/grm-006](custom-rules/grm-006.js) | GRM-006 | no-double-negative-jaが拾わない「〜ないとは言えない」「〜ないとも限らない」 |
 | [docs-rules/grm-020](custom-rules/grm-020.js) | GRM-020 | 「お（ご）〜になられる」「おっしゃられる」などの二重敬語。「れる」を外した形を候補として返す |
 | [docs-rules/grm-021](custom-rules/grm-021.js) | GRM-021 | 「（さ）せていただく」とその活用形 |
@@ -108,8 +119,10 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
 | [docs-rules/not-038](custom-rules/not-038.js) | NOT-038 | 本文の「—」「―」「─」「━」 |
 | [docs-rules/not-039](custom-rules/not-039.js) | NOT-039 | 見出しの外の絵文字。「©」「®」「™」「ℹ」「‼」「⁉」と矢印は除く |
 | [docs-rules/not-041](custom-rules/not-041.js) | NOT-041 | 同じ片仮名の語の、語末の「ー」のある形とない形。ない形に「ー」を足す候補を返す |
+| [docs-rules/not-044](custom-rules/not-044.js) | NOT-044 | 和文の中の丸括弧とコロンの、全角と半角のうち少ない方。中が1字の括弧（「(イ)」）は数えない |
+| [docs-rules/not-045](custom-rules/not-045.js) | NOT-045 | 「〜」と「～」のうち少ない方 |
 | [docs-rules/str-001](custom-rules/str-001.js) | STR-001 | 「〜について」「〜に関して」で終わる見出し |
-| [docs-rules/str-002](custom-rules/str-002.js) | STR-002 | 「次のN点」の数と、直後の箇条書の項目の数の食い違い |
+| [docs-rules/str-002](custom-rules/str-002.js) | STR-002 | 「次のN点」の数と、直後の箇条書にある項目の数の食い違い |
 | [docs-rules/str-003](custom-rules/str-003.js) | STR-003 | 年の入った日付と、括弧で添えた曜日の食い違い。正しい曜日を候補として返す |
 
 ## markdownlint
