@@ -30,6 +30,18 @@
 本文を書く。
 ```
 
+```markdown ok body
+## 機能要望の概要
+
+本文を書く。
+```
+
+```markdown ng body
+# 題名
+
+# 二つ目の見出し1
+```
+
 ## MKD-003
 
 ```markdown ng
