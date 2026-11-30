@@ -236,3 +236,116 @@ rules:
   - expected: "興味津々"
     pattern: "/興味(?:深々|深深)/"
     prh: NOT-043
+
+  # NOT-046 送り仮名は「送り仮名の付け方」の本則で書く。
+  # 告示の「許容」として示された形を、本則の形に直す候補を返す。
+  # 前が漢字のもの（「相当らしい」「見積り」「差押え」）は、別の語か公用文の複合語のため見ない。
+  # 通則1の許容（活用語尾の前の音節から送る形）
+  - expected: "表$1"
+    pattern: "/表わ([さしすせそ])/"
+    prh: NOT-046
+    specs:
+      - from: "意味を表わす"
+        to: "意味を表す"
+  - expected: "著$1"
+    pattern: "/著わ([さしすせそ])/"
+    prh: NOT-046
+  - expected: "現$1"
+    pattern: "/現わ(れ)/"
+    prh: NOT-046
+    specs:
+      - from: "画面に現われる"
+        to: "画面に現れる"
+  - expected: "行$1"
+    pattern: "/行な([わいうえおっ])/"
+    prh: NOT-046
+    specs:
+      - from: "確認を行なう"
+        to: "確認を行う"
+      - from: "行なわれた"
+        to: "行われた"
+  - expected: "断$1"
+    pattern: "/断わ([らりるれろっ])/"
+    prh: NOT-046
+  - expected: "賜$1"
+    pattern: "/賜わ([らりるれろっ])/"
+    prh: NOT-046
+  # 通則2の許容（含まれる語の送り仮名を省く形）
+  - expected: "浮か$1"
+    pattern: "/(?<![一-龯々])浮([ばびぶべぼん])/"
+    prh: NOT-046
+    specs:
+      - from: "案が浮ぶ"
+        to: "案が浮かぶ"
+  - expected: "生まれ"
+    pattern: "/(?<![一-龯々])生れ/"
+    prh: NOT-046
+  - expected: "押さえ"
+    pattern: "/(?<![一-龯々])押え/"
+    prh: NOT-046
+    specs:
+      - from: "要点を押える"
+        to: "要点を押さえる"
+      - from: "財産の差押え"
+        to: "財産の差押え"
+  - expected: "捕らえ"
+    pattern: "/(?<![一-龯々])捕え/"
+    prh: NOT-046
+  - expected: "晴れやか"
+    pattern: "晴やか"
+    prh: NOT-046
+  - expected: "積も$1"
+    pattern: "/(?<![一-龯々])積([らりるれろっ])/"
+    prh: NOT-046
+    specs:
+      - from: "雪が積る"
+        to: "雪が積もる"
+      - from: "費用の見積り"
+        to: "費用の見積り"
+  - expected: "聞こえ"
+    pattern: "/(?<![一-龯々])聞え/"
+    prh: NOT-046
+  - expected: "起こ$1"
+    pattern: "/(?<![一-龯々])起([らりるれろっ])/"
+    prh: NOT-046
+    specs:
+      - from: "障害が起る"
+        to: "障害が起こる"
+  - expected: "落と$1"
+    pattern: "/(?<![一-龯々])落([さしすせそ])/"
+    prh: NOT-046
+    specs:
+      - from: "サーバーを落す"
+        to: "サーバーを落とす"
+  - expected: "暮ら$1"
+    pattern: "/(?<![一-龯々])暮([さしすせそ])/"
+    prh: NOT-046
+  - expected: "当た$1"
+    pattern: "/(?<![一-龯々])当([らりるれろっ])/"
+    prh: NOT-046
+    specs:
+      - from: "予想が当る"
+        to: "予想が当たる"
+      - from: "相当らしい"
+        to: "相当らしい"
+  - expected: "終わ$1"
+    pattern: "/(?<![一-龯々])終([らりるれろっ])/"
+    prh: NOT-046
+    specs:
+      - from: "作業が終る"
+        to: "作業が終わる"
+  - expected: "変わ$1"
+    pattern: "/(?<![一-龯々])変([らりるれろっ])/"
+    prh: NOT-046
+    specs:
+      - from: "設定が変る"
+        to: "設定が変わる"
+      - from: "大変らしい"
+        to: "大変らしい"
+  # 通則4の許容（名詞の送り仮名を省く形）のうち、誤読のおそれがないもの
+  - expected: "代わり"
+    pattern: "/(?<![一-龯々])代り/"
+    prh: NOT-046
+    specs:
+      - from: "その代りに"
+        to: "その代わりに"
