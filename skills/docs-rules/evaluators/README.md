@@ -8,7 +8,7 @@
 | [diff.mjs](diff.mjs) | 意味の差分の検査。直す前と後の文書を渡すと、数値や否定などの変わった語をJSONで返す |
 | [package.json](package.json)、[package-lock.json](package-lock.json) | 検査で使うパッケージと版。`score.mjs`はロックファイルの版のとおりにパッケージを入れる |
 | [textlintrc.json](textlintrc.json) | textlintの設定 |
-| [prh/manual.yml](prh/manual.yml) | textlint-rule-prhの辞書（FW-002の「〜を行う」「〜を実施する」、FW-004の重言、NOT-042の仮名で書く語、NOT-043の誤字） |
+| [prh/manual.yml](prh/manual.yml) | textlint-rule-prhの辞書（FW-002の「〜を行う」「〜を実施する」、FW-004の重言、NOT-042の仮名で書く語、NOT-043の誤字、NOT-046の送り仮名） |
 | [custom-rules/](custom-rules/) | 自前のtextlintルール |
 | [lib/rule-helpers.js](lib/rule-helpers.js) | 自前のtextlintルールが共通で使う部品 |
 | [docs-rules.markdownlint-cli2.jsonc](docs-rules.markdownlint-cli2.jsonc) | markdownlintの設定 |
