@@ -4,7 +4,7 @@
   "description": "docs-rules の採点で使うパッケージと版。score.mjs が初回の実行で package-lock.json の版のとおりに npm ci で利用者のキャッシュへ入れる。利用者に npm install は求めない",
   "license": "UNLICENSED",
   "engines": {
-    "node": ">=18"
+    "node": ">=22.12.0"
   },
   "dependencies": {
     "markdownlint-cli2": "0.24.2",

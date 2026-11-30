@@ -24,7 +24,7 @@ node skills/docs-rules/evaluators/diff.mjs <直す前の文書> <直した後の
 
 `diff.mjs`の使い方と出力は、ファイルの先頭のコメントと[SKILL.md](../SKILL.md)の「意味の差分を確かめる」を参照。
 
-- 前提：Node.js 18以上とnpm。`score.mjs`は標準モジュールだけで書いてあり、利用者に事前の`npm install`を求めない
+- 前提：Node.js 22.12以上とnpm。検査で使うtextlintが22.12以上を、markdownlint-cli2が22以上を求める。`score.mjs`は標準モジュールだけで書いてあり、利用者に事前の`npm install`を求めない
 - 文書を二つ以上渡すと、ツールの起動を1回にまとめて検査し、文書ごとの結果を配列で返す
 
 ### パッケージの入れ方
@@ -61,7 +61,7 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
       "line": 3,
       "column": 7,
       "excerpt": " ",
-      "fix": "全角文字と半角文字の間にスペースを入れない",
+      "fix": "「 」→「」",
       "message": "原則として、全角文字と半角文字の間にスペースを入れません。",
       "judge": "機械",
       "checker": "textlint：ja-space-between-half-and-full-width",
