@@ -7,6 +7,7 @@
 // tests/cases/*.md の「## <ルールID>」の節にある、情報文字列が「markdown ng」「markdown ok」のコードブロックを1件の文書とみなす。
 // - ng の文書：そのルールIDの違反が出る
 // - ok の文書：そのルールIDの違反が出ない（ほかのルールの違反は見ない）
+// - どちらの文書でも、ルールIDのない（rule_id が null の）指摘が出ない
 // あわせて、rules/*.md のすべてのルールに、ng と ok が一つ以上あり、「重要度」と「確度」が決まった値で書いてあるかを見る。
 //
 // 文書の中の「{{U+XXXX}}」は、その文字に置き換える。行末の空白や見えない文字を、ケースのファイルにそのまま書かないため。
@@ -114,6 +115,10 @@ function main() {
     const parsed = JSON.parse(result.stdout);
     const outputs = Array.isArray(parsed) ? parsed : [parsed];
     cases.forEach((c, i) => {
+      // 対応するルールのない判定手段の指摘（依存の版上げで増えたルールなど）は、どの例でも失敗にする
+      for (const v of outputs[i].violations.filter((x) => x.rule_id === null)) {
+        failures.push(`${c.source}：ルールIDのない指摘が出た（${v.checker}「${v.excerpt}」）`);
+      }
       const hits = outputs[i].violations.filter((v) => v.rule_id === c.id);
       if (c.kind === "ng" && hits.length === 0) failures.push(`${c.source}：${c.id}のngの例で、違反が出なかった`);
       if (c.kind === "ok" && hits.length > 0) {

@@ -311,6 +311,7 @@ async function runTextlint(docs, packagesDir, ruleIndex) {
     const doc = byPath.get(realPath(r.filePath));
     if (!doc) throw new Error(`textlint の結果の文書を見分けられなかった: ${r.filePath}`);
     for (const message of r.messages) {
+      if (message.ruleId === JTF_KANJI && isOfficialForm(message.message)) continue;
       if (message.ruleId === DOUBLED_JOSHI) {
         // 形態素解析は、この指摘があるときだけ読み込む
         tokenize ??= createRequire(join(packagesDir, "package.json"))("kuromojin").tokenize;
@@ -322,6 +323,18 @@ async function runTextlint(docs, packagesDir, ruleIndex) {
 }
 
 const DOUBLED_JOSHI = "ja-technical-writing/no-doubled-joshi";
+const JTF_KANJI = "jtf-style/2.1.2.漢字";
+
+// jtf-style/2.1.2.漢字 が常用漢字表にないとして指摘するが、実際には外さなくてよい字。
+// 「𠮟」「塡」「剝」「頰」は常用漢字表の本表の字体で、jtf-style の表は許容字体（「叱」「填」「剥」「頬」）しか持たない。
+// 「〇」は伏せ字や漢数字のゼロに使う記号で、漢字として数えない
+const OFFICIAL_FORMS = new Set(["𠮟", "塡", "剝", "頰", "〇"]);
+
+/** jtf-style/2.1.2.漢字 の指摘の文字が、外さなくてよい字（OFFICIAL_FORMS）かを見る（NOT-047）。 */
+function isOfficialForm(text) {
+  const ch = text.match(/「(.+?)」は「常用漢字表」外/)?.[1];
+  return ch !== undefined && OFFICIAL_FORMS.has(ch);
+}
 const PREDICATE_POS = new Set(["動詞", "形容詞", "助動詞"]);
 
 /**
