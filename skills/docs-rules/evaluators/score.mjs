@@ -12,7 +12,7 @@
 // インストール時のスクリプトは動かさない。ロックファイルが変わると別の場所に入れ直す。
 //
 // 終了コード:
-//   0 違反なし / 1 違反あり / 2 引数の誤り / 3 textlint か markdownlint を実行できなかった（パッケージの取得の失敗など）
+//   0 違反なし / 1 違反あり / 2 引数の誤り / 3 textlint か markdownlint を実行できなかった（Node.js が古い、パッケージの取得の失敗など）
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -33,6 +33,26 @@ const EXIT_OK = 0;
 const EXIT_VIOLATIONS = 1;
 const EXIT_USAGE = 2;
 const EXIT_TOOL_FAILURE = 3;
+
+/**
+ * 動いている Node.js が、検査で使うパッケージの求める版に届いているかを見る。届いていなければ理由を返す。
+ * 求める版は package.json の engines.node（「>=22.12.0」の形）から読む。読めない形なら確かめない。
+ * 古い版のまま textlint を起動すると、構文の誤りなどの分かりにくいメッセージで止まるため、先に確かめる。
+ */
+function checkNodeVersion() {
+  const { engines } = JSON.parse(readFileSync(join(EVALUATORS_DIR, "package.json"), "utf8"));
+  const m = engines?.node?.match(/^>=\s*(\d+)(?:\.(\d+))?(?:\.(\d+))?$/);
+  if (!m) return null;
+  const required = [m[1], m[2], m[3]].map((n) => Number(n ?? 0));
+  const current = process.versions.node.split(".").map(Number);
+  for (let i = 0; i < 3; i += 1) {
+    if (current[i] > required[i]) return null;
+    if (current[i] < required[i]) {
+      return `検査には Node.js ${required.join(".")} 以上が要る（今の版は ${process.versions.node}）。Node.js を上げてから実行する`;
+    }
+  }
+  return null;
+}
 
 /** 引数を読む。誤りがあれば error に理由を入れる。 */
 function parseArgs(argv) {
@@ -498,6 +518,12 @@ async function main() {
     if (args.error) process.stderr.write(`${args.error}\n`);
     process.stderr.write("使い方: node score.mjs <文書のパス>...\n");
     return args.help ? EXIT_OK : EXIT_USAGE;
+  }
+  // Node.js が古いと textlint を実行できないため、ツールを実行できなかったときと同じ終了コードで止める
+  const tooOld = checkNodeVersion();
+  if (tooOld) {
+    process.stderr.write(`${tooOld}\n`);
+    return EXIT_TOOL_FAILURE;
   }
   const docs = [];
   for (const arg of args.files) {
