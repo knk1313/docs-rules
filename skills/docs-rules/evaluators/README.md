@@ -18,7 +18,7 @@
 ## 使い方
 
 ```bash
-node skills/docs-rules/evaluators/score.mjs <文書のパス>...
+node skills/docs-rules/evaluators/score.mjs [--body] <文書のパス>...
 node skills/docs-rules/evaluators/diff.mjs <直す前の文書> <直した後の文書>
 ```
 
@@ -26,6 +26,7 @@ node skills/docs-rules/evaluators/diff.mjs <直す前の文書> <直した後の
 
 - 前提：Node.js 22.12以上とnpm。検査で使うtextlintが22.12以上を、markdownlint-cli2が22以上を求める。`score.mjs`は標準モジュールだけで書いてあり、利用者に事前の`npm install`を求めない
 - 文書を二つ以上渡すと、ツールの起動を1回にまとめて検査し、文書ごとの結果を配列で返す
+- `--body`を付けると、IssueやPRの本文として検査する。題名は別の欄にあるため、文書が見出し1で始まらなくても指摘しない（MKD-002のMD041）。渡したすべての文書に効く
 
 ### パッケージの入れ方
 

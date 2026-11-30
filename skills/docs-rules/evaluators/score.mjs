@@ -2,10 +2,12 @@
 // docs-rules のルールベース採点の入口（#21）。
 //
 // 使い方（リポジトリの直下から）:
-//   node skills/docs-rules/evaluators/score.mjs <文書のパス>...
+//   node skills/docs-rules/evaluators/score.mjs [--body] <文書のパス>...
 //
 // textlint と markdownlint-cli2 を呼び、結果を docs-rules のルールIDに直して JSON で返す。
 // 文書を二つ以上渡すと、ツールの起動を1回にまとめて採点し、文書ごとの結果を配列で返す。
+// --body は、IssueやPRの本文のように、題名を別の欄に書く文書として採点する。文書が見出し1で始まらなくても指摘しない（MKD-002 の MD041）。
+// 渡したすべての文書に効く。
 // Node.js の標準モジュールだけで書き、利用者に npm install を求めない。
 //
 // 採点で使うパッケージは、初回の実行で package-lock.json の版のとおりに利用者のキャッシュへ入れる（npm ci）。
@@ -56,10 +58,12 @@ function checkNodeVersion() {
 
 /** 引数を読む。誤りがあれば error に理由を入れる。 */
 function parseArgs(argv) {
-  const args = { files: [] };
+  const args = { files: [], body: false };
   for (const arg of argv) {
     if (arg === "-h" || arg === "--help") {
       args.help = true;
+    } else if (arg === "--body") {
+      args.body = true;
     } else if (arg.startsWith("-")) {
       args.error = `知らないオプション: ${arg}`;
       break;
@@ -435,8 +439,10 @@ function withGrade(violation, rule) {
 /**
  * markdownlint-cli2 を実行し、結果を docs-rules の形に直して各文書の violations に足す。
  * 文書のあるディレクトリで、ファイル名だけを渡して起動する。同じディレクトリの文書は1回の起動にまとめる。
+ * body が真なら、IssueやPRの本文として採点し、MD041（文書が見出し1で始まらない）を違反にしない。
+ * 本文の題名は別の欄にあり、テンプレートの見出しが「##」から始まるため。
  */
-function runMarkdownlint(docs, packagesDir, ruleIndex) {
+function runMarkdownlint(docs, packagesDir, ruleIndex, { body = false } = {}) {
   const byDir = new Map();
   for (const doc of docs) {
     const dir = dirname(doc.file);
@@ -458,6 +464,7 @@ function runMarkdownlint(docs, packagesDir, ruleIndex) {
       const m = raw.match(/^(.+?):(\d+)(?::(\d+))? (?:error|warning) (MD\d{3})\/\S+ (.+)$/);
       if (!m) continue;
       const [, name, lineNo, column, md, description] = m;
+      if (body && md === "MD041") continue;
       const doc = byName.get(name);
       if (!doc) throw new Error(`markdownlint-cli2 の結果の文書を見分けられなかった: ${name}`);
       const checker = `markdownlint：${md}`;
@@ -529,7 +536,8 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help || args.files.length === 0 || args.error) {
     if (args.error) process.stderr.write(`${args.error}\n`);
-    process.stderr.write("使い方: node score.mjs <文書のパス>...\n");
+    process.stderr.write("使い方: node score.mjs [--body] <文書のパス>...\n");
+    process.stderr.write("  --body  IssueやPRの本文として検査する。文書が見出し1で始まらなくても指摘しない\n");
     return args.help ? EXIT_OK : EXIT_USAGE;
   }
   // Node.js が古いと textlint を実行できないため、ツールを実行できなかったときと同じ終了コードで止める
@@ -563,7 +571,7 @@ async function main() {
   try {
     const packagesDir = ensurePackages();
     await runTextlint(docs, packagesDir, ruleIndex);
-    runMarkdownlint(docs, packagesDir, ruleIndex);
+    runMarkdownlint(docs, packagesDir, ruleIndex, { body: args.body });
   } catch (e) {
     process.stderr.write(`${e.message}\n`);
     return EXIT_TOOL_FAILURE;

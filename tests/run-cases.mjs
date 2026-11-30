@@ -10,6 +10,8 @@
 // - どちらの文書でも、ルールIDのない（rule_id が null の）指摘が出ない
 // あわせて、rules/*.md のすべてのルールに、ng と ok が一つ以上あり、「重要度」と「確度」が決まった値で書いてあるかを見る。
 //
+// 情報文字列の末尾に「body」を付けた例（「markdown ok body」）は、IssueやPRの本文として score.mjs に --body を付けて検査する。
+//
 // 文書の中の「{{U+XXXX}}」は、その文字に置き換える。行末の空白や見えない文字を、ケースのファイルにそのまま書かないため。
 //
 // 終了コード:
@@ -60,7 +62,7 @@ function loadCases() {
         id = heading[1];
         continue;
       }
-      const open = lines[i].match(/^(`{3,}|~{3,})markdown (ng|ok)\s*$/);
+      const open = lines[i].match(/^(`{3,}|~{3,})markdown (ng|ok)( body)?\s*$/);
       if (!open) continue;
       const fence = open[1];
       const body = [];
@@ -72,7 +74,7 @@ function loadCases() {
         j += 1;
       }
       const text = `${body.join("\n")}\n`.replace(/\{\{U\+([0-9A-F]{4,6})\}\}/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)));
-      cases.push({ id, kind: open[2], text, source: `${name}:${i + 1}` });
+      cases.push({ id, kind: open[2], body: Boolean(open[3]), text, source: `${name}:${i + 1}` });
       i = j;
     }
   }
@@ -99,7 +101,8 @@ function main() {
     else if (!rules.has(c.id)) failures.push(`${c.source}：rules/にないルールID（${c.id}）`);
   }
 
-  // ケースを1件ずつファイルに書き、score.mjs を1回だけ起動して検査する
+  // ケースを1件ずつファイルに書き、score.mjs を起動して検査する。
+  // 「body」を付けた例は、IssueやPRの本文として --body を付けて別に1回起動する
   const dir = mkdtempSync(join(tmpdir(), "docs-rules-cases-"));
   try {
     const files = cases.map((c, i) => {
@@ -107,13 +110,21 @@ function main() {
       writeFileSync(file, c.text);
       return file;
     });
-    const result = spawnSync(process.execPath, [SCORE, ...files], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-    if (result.status !== 0 && result.status !== 1) {
-      process.stderr.write(`score.mjs を実行できなかった（終了コード${result.status}）: ${result.stderr.trim()}\n`);
-      return 3;
+    const outputs = new Array(cases.length);
+    for (const body of [false, true]) {
+      const indexes = cases.map((c, i) => (c.body === body ? i : -1)).filter((i) => i >= 0);
+      if (indexes.length === 0) continue;
+      const args = [SCORE, ...(body ? ["--body"] : []), ...indexes.map((i) => files[i])];
+      const result = spawnSync(process.execPath, args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+      if (result.status !== 0 && result.status !== 1) {
+        process.stderr.write(`score.mjs を実行できなかった（終了コード${result.status}）: ${result.stderr.trim()}\n`);
+        return 3;
+      }
+      const parsed = JSON.parse(result.stdout);
+      (Array.isArray(parsed) ? parsed : [parsed]).forEach((output, k) => {
+        outputs[indexes[k]] = output;
+      });
     }
-    const parsed = JSON.parse(result.stdout);
-    const outputs = Array.isArray(parsed) ? parsed : [parsed];
     cases.forEach((c, i) => {
       // 対応するルールのない判定手段の指摘（依存の版上げで増えたルールなど）は、どの例でも失敗にする
       for (const v of outputs[i].violations.filter((x) => x.rule_id === null)) {
