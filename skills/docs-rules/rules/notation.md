@@ -21,10 +21,10 @@
 - ルール：漢字・仮名・全角記号どうしの間にスペースを入れない
 - 理由：和文はスペースで語を区切らない。途中にスペースがあると、読み手は文の切れ目かと迷う
 - 出典：JTFスタイルガイド 2.3.1
-- 判定：機械（textlint：jtf-style/3.1.2.全角文字どうし、ja-no-space-between-full-width、docs-rules/not-023、ja-nakaguro-or-halfwidth-space-between-katakana）
+- 判定：機械（textlint：jtf-style/3.1.2.全角文字どうし、ja-no-space-between-full-width、docs-rules/not-023）
 - 例：「設定を 変更する」→「設定を変更する」
 
-> jtf-style/3.1.2.全角文字どうしは、片仮名どうしの間のスペース（「データ ベース」）を複合語の区切りとみなし、指摘しない。漢字や平仮名の間のスペースは、ja-no-space-between-full-widthで判定する。全角スペースと、読点や句点の後のスペースは、docs-rules/not-023で判定する。片仮名の語の間の全角スペースは、ja-nakaguro-or-halfwidth-space-between-katakanaでも判定する。
+> jtf-style/3.1.2.全角文字どうしは、片仮名どうしの間のスペース（「データ ベース」）を複合語の区切りとみなし、指摘しない。漢字や平仮名の間のスペースは、ja-no-space-between-full-widthで判定する。全角スペースと、読点や句点の後のスペースは、docs-rules/not-023で判定する。片仮名の語の間の全角スペース（「データ　ベース」）も、docs-rules/not-023が全角スペースとして判定する。
 
 ### NOT-024 括弧の内側と外側にスペースを入れない
 
@@ -118,13 +118,13 @@
 
 ### NOT-039 絵文字を使わない
 
-- ルール：本文、見出し、箇条書、表に絵文字を使わない
-- 理由：絵文字は情報を足さず、環境によって表示が変わったり、読み上げで長い名前になったりする
+- ルール：本文、箇条書、表に絵文字を使わない。見出しには、節の目印として絵文字を使ってよい
+- 理由：文の中の絵文字は情報を足さず、環境によって表示が変わったり、読み上げで長い名前になったりする。見出しの絵文字は、IssueやPRのテンプレートで節を見分ける目印として使われている
 - 出典：natural-japanese `SKILL.md` 2、yomiyasu `SKILL.md` 装飾記号の排除と太字の表示、コピー調の抑制
 - 判定：機械（textlint：docs-rules/not-039）
 - 例：「作業が終わった🎉」→「作業が終わった。」
 
-> docs-rules/not-039は、Unicodeの`Extended_Pictographic`に当たる文字を指摘する。「©」「®」「™」と矢印（「↔」など）は、記号として使うため指摘しない。
+> docs-rules/not-039は、Unicodeの`Extended_Pictographic`に当たる文字を指摘する。「©」「®」「™」と矢印（「↔」など）は、記号として使うため指摘しない。見出しの中の絵文字は指摘しない。
 
 ## 見えない文字
 

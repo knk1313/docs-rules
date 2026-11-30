@@ -100,7 +100,7 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
 | [docs-rules/grm-020](custom-rules/grm-020.js) | GRM-020 | 「お（ご）〜になられる」「おっしゃられる」などの二重敬語。「れる」を外した形を候補として返す |
 | [docs-rules/grm-021](custom-rules/grm-021.js) | GRM-021 | 「（さ）せていただく」とその活用形 |
 | [docs-rules/not-038](custom-rules/not-038.js) | NOT-038 | 本文の「—」「―」「─」「━」 |
-| [docs-rules/not-039](custom-rules/not-039.js) | NOT-039 | 絵文字。「©」「®」「™」と矢印は除く |
+| [docs-rules/not-039](custom-rules/not-039.js) | NOT-039 | 見出しの外の絵文字。「©」「®」「™」と矢印は除く |
 | [docs-rules/not-041](custom-rules/not-041.js) | NOT-041 | 同じ片仮名の語の、語末の「ー」のある形とない形。ない形に「ー」を足す候補を返す |
 | [docs-rules/str-001](custom-rules/str-001.js) | STR-001 | 「〜について」「〜に関して」で終わる見出し |
 | [docs-rules/str-002](custom-rules/str-002.js) | STR-002 | 「次のN点」の数と、直後の箇条書の項目の数の食い違い |

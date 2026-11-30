@@ -52,7 +52,8 @@
       "ja-space-after-exclamation": false,
       "ja-space-after-question": false,
       "ja-space-around-code": false,
-      "ja-space-around-link": false
+      "ja-space-around-link": false,
+      "ja-nakaguro-or-halfwidth-space-between-katakana": false
     },
     "prh": {
       "rulePaths": ["./prh/manual.yml"]
