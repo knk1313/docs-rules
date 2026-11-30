@@ -1,0 +1,21 @@
+"use strict";
+// NOT-039 絵文字を使わない。
+// 本文（見出し、箇条書、表を含む）の絵文字を、Unicodeの Extended_Pictographic で判定する。
+// 「©」「®」「™」、「‼」「⁉」（NOT-003で扱う）、「ℹ」、矢印（「↔」〜「↙」「↩」「↪」）は記号として使うため除く。
+// コードブロックとインラインのコードは見ない（textlintのStrに入らないため）。
+
+const PATTERN = /\p{Extended_Pictographic}/gu;
+const EXCLUDED = new Set(["©", "®", "‼", "⁉", "™", "ℹ", "↔", "↕", "↖", "↗", "↘", "↙", "↩", "↪"]);
+
+module.exports = function (context) {
+  const { Syntax, RuleError, report, getSource, locator } = context;
+  return {
+    [Syntax.Str](node) {
+      const text = getSource(node);
+      for (const m of text.matchAll(PATTERN)) {
+        if (EXCLUDED.has(m[0])) continue;
+        report(node, new RuleError(`絵文字「${m[0]}」を使わない`, { padding: locator.range([m.index, m.index + m[0].length]) }));
+      }
+    },
+  };
+};

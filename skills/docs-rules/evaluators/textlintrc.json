@@ -1,10 +1,10 @@
 {
   "rules": {
     "preset-ja-technical-writing": {
-      "sentence-length": false,
+      "sentence-length": { "max": 100 },
       "max-comma": false,
-      "max-ten": false,
-      "max-kanji-continuous-len": false,
+      "max-ten": { "max": 3 },
+      "max-kanji-continuous-len": { "max": 6, "allow": ["文化審議会建議", "文化審議会答申"] },
       "no-mix-dearu-desumasu": false,
       "arabic-kanji-numbers": false,
       "no-doubled-conjunction": false,
