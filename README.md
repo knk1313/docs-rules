@@ -95,7 +95,7 @@ docs-rulesの改善点をIssueにして
 ## 動作環境
 
 - Claude Codeで動作を確かめています。スキルの本体はMarkdownだけなので、`SKILL.md`の形式を読める他のエージェントでも読めます
-- 検査（`evaluators/score.mjs`）には、Node.js 18以上とnpmが要ります。ない環境では検査を飛ばし、ルールを読んで目で確かめます
+- 検査（`evaluators/score.mjs`）には、Node.js 22.12以上とnpmが要ります。検査で使うtextlintが、この版を求めるためです。ない環境では検査を飛ばし、ルールを読んで目で確かめます
 - 検査は、初回の実行でtextlintとmarkdownlint-cli2をnpmから取得し、利用者のキャッシュ（macOSは`~/Library/Caches/docs-rules`）に入れます。版は`package-lock.json`で依存の依存まで固定し、インストール時のスクリプトは動かしません。詳しくは[evaluators/README.md](skills/docs-rules/evaluators/README.md)を参照してください
 
 ## ディレクトリ構成
