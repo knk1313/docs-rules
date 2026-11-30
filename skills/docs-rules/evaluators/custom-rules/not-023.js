@@ -4,13 +4,12 @@
 // - 全角スペース（U+3000）
 // - 読点・句点の直後の半角スペースで、後ろに全角文字が続くもの（「終わったら、 結果を」）
 
+const { fixable } = require("../lib/rule-helpers.js");
+
 const FULL_WIDTH_SPACE = /　+/g;
 const AFTER_PUNCTUATION = /(?<=[、。])[ ]+(?=[^\x00-\x7F])/g;
 
-module.exports = {
-  linter: reporter,
-  fixer: reporter,
-};
+module.exports = fixable(reporter);
 
 function reporter(context) {
   const { Syntax, RuleError, report, getSource, fixer, locator } = context;

@@ -5,17 +5,20 @@
 // 常体として数えるのは「だ」「である」とその過去形で終わる文だけで、「した」で終わる文は数えない。「した」と「しました」の混在は検出しない。
 // 見出しの文末は GRM-015 で扱う。
 
+const { trackInside } = require("../lib/rule-helpers.js");
+
 const ENDINGS = /(ください|でしょう|ましょう|ました|ません|でした|です|ます|であった|である|だった|だ)(?=。)/g;
 const POLITE = new Set(["ください", "でしょう", "ましょう", "ました", "ません", "でした", "です", "ます"]);
 const OUTSIDE_BODY = ["List", "Table", "Header", "BlockQuote"];
 
 module.exports = function (context) {
   const { Syntax, RuleError, report, getSource, locator } = context;
-  let depth = 0;
+  const tracker = trackInside(Syntax, OUTSIDE_BODY);
   const endings = [];
-  const handlers = {
+  return {
+    ...tracker.handlers,
     [Syntax.Str](node) {
-      if (depth > 0) return;
+      if (tracker.inside()) return;
       const text = getSource(node);
       for (const m of text.matchAll(ENDINGS)) {
         endings.push({ node, index: m.index, value: m[1], polite: POLITE.has(m[1]) });
@@ -36,13 +39,4 @@ module.exports = function (context) {
       }
     },
   };
-  for (const type of OUTSIDE_BODY) {
-    handlers[Syntax[type]] = () => {
-      depth += 1;
-    };
-    handlers[`${Syntax[type]}:exit`] = () => {
-      depth -= 1;
-    };
-  }
-  return handlers;
 };

@@ -3,16 +3,15 @@
 // 年の入った日付の直後に括弧で曜日を書いたもの（「2026年11月30日（月）」「2026-11-30 (月)」）を判定し、正しい曜日を候補として返す。
 // 年のない日付は、曜日を確かめられないため見ない。
 
-const WEEKDAYS = "日月火水木金土";
+const { fixable } = require("../lib/rule-helpers.js");
+
+const WEEKDAYS ="日月火水木金土";
 const PATTERNS = [
   /(\d{4})年(\d{1,2})月(\d{1,2})日\s*[（(]([日月火水木金土])(?:曜日?)?[）)]/g,
   /(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\s*[（(]([日月火水木金土])(?:曜日?)?[）)]/g,
 ];
 
-module.exports = {
-  linter: reporter,
-  fixer: reporter,
-};
+module.exports = fixable(reporter);
 
 function reporter(context) {
   const { Syntax, RuleError, report, getSource, fixer, locator } = context;

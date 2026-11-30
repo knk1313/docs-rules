@@ -2,13 +2,9 @@
 // STR-001 見出しを「〜について」「〜に関して」で終えない。
 // 見出しの文言の末尾を判定する。何を書いた節かは本文によって変わるため、直し方の候補は返さない。
 
-const PATTERN = /(?:について|に関して|に関する件)$/;
+const { textOf } = require("../lib/rule-helpers.js");
 
-/** 見出しの子ノードから、表示される文言を取り出す。 */
-function textOf(node) {
-  if (typeof node.value === "string") return node.value;
-  return (node.children || []).map(textOf).join("");
-}
+const PATTERN = /(?:について|に関して|に関する件)$/;
 
 module.exports = function (context) {
   const { Syntax, RuleError, report } = context;

@@ -3,7 +3,9 @@
 // 段落が「次の3点」「次の二つ」などを含み、直後に箇条書が続くとき、箇条書の項目の数と比べる。
 // 箇条書の入れ子の項目は数えない。直後が箇条書でない段落は見ない。
 
-const KANJI_DIGITS = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+const { textOf } = require("../lib/rule-helpers.js");
+
+const KANJI_DIGITS ={ 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
 const PATTERN = /次の([0-9０-９]+|[一二三四五六七八九十]+)(?:つ|点|件|項目|個|種類|段階|通り|手順|項)/;
 
 /** 「3」「３」「三」「十二」を数にする。読めないときはnull。 */
@@ -14,12 +16,6 @@ function toNumber(text) {
   const m = text.match(/^([一二三四五六七八九])?十([一二三四五六七八九])?$/);
   if (m) return (m[1] ? KANJI_DIGITS[m[1]] : 1) * 10 + (m[2] ? KANJI_DIGITS[m[2]] : 0);
   return KANJI_DIGITS[text] ?? null;
-}
-
-/** 段落の子ノードから、表示される文言を取り出す。 */
-function textOf(node) {
-  if (typeof node.value === "string") return node.value;
-  return (node.children || []).map(textOf).join("");
 }
 
 module.exports = function (context) {

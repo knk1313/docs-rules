@@ -3,6 +3,8 @@
 // 尊敬語に、さらに尊敬の「れる」を重ねた形（「お読みになられる」「おっしゃられる」）を判定し、「れる」を外した形を候補として返す。
 // 敬語の指針が習慣として定着した例に挙げる「お召し上がりになる」「お見えになる」「お伺いする」は判定しない。
 
+const { fixable } = require("../lib/rule-helpers.js");
+
 // 「なられ」「おっしゃられ」などの後ろに続く活用語尾と、「れる」を外したときの形
 const ENDINGS = {
   な: { る: "なる", た: "なった", ます: "なります", まし: "なりまし", て: "なって", ない: "ならない" },
@@ -19,10 +21,7 @@ const PATTERNS = [
   { re: new RegExp(`(召し上が)られ${ENDING}`, "g"), stem: "召し上が" },
 ];
 
-module.exports = {
-  linter: reporter,
-  fixer: reporter,
-};
+module.exports = fixable(reporter);
 
 function reporter(context) {
   const { Syntax, RuleError, report, getSource, fixer, locator } = context;

@@ -4,14 +4,10 @@
 // 箇条書の項目（「- **用語**：説明」）は、用語と説明の一覧として使われるため判定しない。引用の中の段落は判定する。
 // ラベルを見出しにするか、文に組み込むかは文書によって変わるため、直し方の候補は返さない。
 
+const { textOf } = require("../lib/rule-helpers.js");
+
 const COLON = /^[：:]/;
 const COLON_END = /[：:]$/;
-
-/** 子ノードから、表示される文言を取り出す。 */
-function textOf(node) {
-  if (typeof node.value === "string") return node.value;
-  return (node.children || []).map(textOf).join("");
-}
 
 module.exports = function (context) {
   const { Syntax, RuleError, report } = context;

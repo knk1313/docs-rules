@@ -4,12 +4,11 @@
 // 片仮名が続く部分を1語とみなすため、「サーバーレス」は「サーバー」と別の語として数える。
 // 語末の「ー」がない形は、3字以上のもの（「サーバ」）だけを見る。2字の語（「バー」と「バ」）は別の語であることが多いため除く。
 
+const { fixable } = require("../lib/rule-helpers.js");
+
 const KATAKANA_WORD = /[ァ-ヺ][ァ-ヺー]*/g;
 
-module.exports = {
-  linter: reporter,
-  fixer: reporter,
-};
+module.exports = fixable(reporter);
 
 function reporter(context) {
   const { Syntax, RuleError, report, getSource, fixer, locator } = context;
@@ -23,7 +22,7 @@ function reporter(context) {
         occurrences.get(m[0]).push({ node, index: m.index });
       }
     },
-    [Syntax.DocumentExit]() {
+    [`${Syntax.Document}:exit`]() {
       for (const [word, places] of occurrences) {
         if (word.endsWith("ー") || word.length < 3) continue;
         if (!occurrences.has(word + "ー")) continue;

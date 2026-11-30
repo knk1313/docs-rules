@@ -6,9 +6,9 @@
 
 | ファイル | 内容 | IDのprefix |
 | --- | --- | --- |
-| [forbidden-words.md](forbidden-words.md) | 使わない言い回しと、その言い換え | `FW-` |
-| [grammar.md](grammar.md) | 文法・文体（文末、接続、否定、語の形） | `GRM-` |
-| [notation.md](notation.md) | 表記（スペース、英数字、記号、見えない文字） | `NOT-` |
+| [forbidden-words.md](forbidden-words.md) | 使わない言い回しと、その言い換え（冗長な言い回し、定型の言い回し） | `FW-` |
+| [grammar.md](grammar.md) | 文法・文体（文末、接続、否定、語の形、敬語、文の長さ） | `GRM-` |
+| [notation.md](notation.md) | 表記（スペース、英数字、漢字と仮名、記号、見えない文字） | `NOT-` |
 | [markup.md](markup.md) | Markdown記法（見出し、箇条書、コードブロック、リンク、表など） | `MKD-` |
 | [structure.md](structure.md) | 構成（見出しの文言、数の予告と項目の数、日付と曜日） | `STR-` |
 
@@ -33,6 +33,7 @@
 
 - ファイルごとのprefixに3桁の連番を付ける（例：`FW-001`、`GRM-015`、`NOT-022`）
 - 削除したルールの番号は再利用しない。番号が飛んでいるのは、使わなくなったルールを消したためである
+- 各ファイルでは、ルールを節（`##`）に分けて置く。節の中は、IDの小さい順に並べる
 
 ## 判定の書き方
 
