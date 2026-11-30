@@ -74,6 +74,7 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
 
 | 項目 | 意味 |
 | --- | --- |
+| `file` | 検査した文書のパス。引数に渡したとおりの文字列 |
 | `checked_rules` | 検査したルールID。ここにあって`violations`に出ないルールは合格である |
 | `skipped_rules` | 「判定」欄に判定手段が書いていないため検査しなかったルール |
 | `violations[].rule_id` | ルールID。対応するルールがない判定手段の指摘は`null` |
@@ -81,6 +82,7 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
 | `violations[].excerpt` | 該当箇所の文字列 |
 | `violations[].fix` | 直し方。ツールが修正候補を返したときは`「A」→「B」`の形、返さないときはルールの見出しの要約 |
 | `violations[].message` | 判定手段のメッセージ。多数派にそろえるルール（NOT-044、NOT-045）は、形ごとの数と多い方の割合をここに書く |
+| `violations[].judge` | 判定の方法。機械で判定したルールだけを検査するため、常に「機械」 |
 | `violations[].checker` | 判定手段（`textlint：<ルール名>`、`markdownlint：MD0xx`） |
 | `violations[].severity` | ルールの重要度（「誤り」か「推奨」）。対応するルールがない指摘は`null` |
 | `violations[].confidence` | ルールの確度（「高」か「中」）。「中」は、文脈によっては違反でない箇所も指摘する。対応するルールがない指摘は`null` |
