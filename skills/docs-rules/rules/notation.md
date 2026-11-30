@@ -103,8 +103,10 @@
 - ルール：文末に「！」「？」を付けない。問いかけは「〜か。」で書く
 - 理由：符号に頼ると調子だけが強くなり、内容の確かさが伝わらない
 - 出典：公用文作成の考え方 Ⅰ5(2)ア、textlint：no-exclamation-question-mark
-- 判定：機械（textlint：no-exclamation-question-mark）
+- 判定：機械（textlint：no-exclamation-question-mark、docs-rules/not-003）
 - 例：「期限に間に合いました！」→「期限に間に合った。」
+
+> 「！」「？」「!」「?」は、no-exclamation-question-markで判定する。「‼」「⁉」「⁈」「⁇」は、docs-rules/not-003で判定する。
 
 ### NOT-038 全角のダッシュと罫線で文をつながない
 
@@ -124,7 +126,7 @@
 - 判定：機械（textlint：docs-rules/not-039）
 - 例：「作業が終わった🎉」→「作業が終わった。」
 
-> docs-rules/not-039は、Unicodeの`Extended_Pictographic`に当たる文字を指摘する。「©」「®」「™」「ℹ」と矢印（「↔」など）は、記号として使うため指摘しない。「‼」「⁉」も指摘しない。段落の末尾にあれば、NOT-002の検査（ja-no-mixed-period）が句点の誤りとして指摘する。段落の途中の「‼」「⁉」は、どの検査も指摘しない。見出しの中の絵文字は指摘しない。
+> docs-rules/not-039は、Unicodeの`Extended_Pictographic`に当たる文字を指摘する。「©」「®」「™」「ℹ」と矢印（「↔」など）は、記号として使うため指摘しない。「‼」「⁉」はNOT-003で判定するため、ここでは指摘しない。見出しの中の絵文字は指摘しない。
 
 ## 見えない文字
 

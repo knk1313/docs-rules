@@ -103,6 +103,7 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
 | [docs-rules/mkd-011](custom-rules/mkd-011.js) | MKD-011 | 空白だけの代替テキスト |
 | [docs-rules/mkd-015](custom-rules/mkd-015.js) | MKD-015 | 太字のラベルとコロンで始まる段落。箇条書の項目は見ない |
 | [docs-rules/not-002](custom-rules/not-002.js) | NOT-002 | 全角の「．」「，」。数字に挟まれたものは小数点と桁区切りとみなし、半角に直す候補を返す |
+| [docs-rules/not-003](custom-rules/not-003.js) | NOT-003 | no-exclamation-question-markが拾わない「‼」「⁉」「⁈」「⁇」 |
 | [docs-rules/not-023](custom-rules/not-023.js) | NOT-023 | 全角スペースと、読点や句点の直後の半角スペース |
 | [docs-rules/not-038](custom-rules/not-038.js) | NOT-038 | 本文の「—」「―」「─」「━」 |
 | [docs-rules/not-039](custom-rules/not-039.js) | NOT-039 | 見出しの外の絵文字。「©」「®」「™」「ℹ」「‼」「⁉」と矢印は除く |
