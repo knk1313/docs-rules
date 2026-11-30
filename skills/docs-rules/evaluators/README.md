@@ -46,7 +46,7 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
 | 0 | 違反なし |
 | 1 | 違反あり（文書が二つ以上なら、どれかに違反がある） |
 | 2 | 引数の誤り（文書がない、文書のパスがファイルでない、文書を読めない、知らないオプション） |
-| 3 | textlintかmarkdownlint-cli2を実行できなかった（ネットワークがなくパッケージを入れられない、npmがないなど） |
+| 3 | textlintかmarkdownlint-cli2を実行できなかった（Node.jsが`package.json`の`engines`の版より古い、ネットワークがなくパッケージを入れられない、npmがないなど） |
 
 ### 出力の形式
 
