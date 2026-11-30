@@ -12,10 +12,11 @@
 
 | ファイル | 主なルール |
 | --- | --- |
-| `rules/notation.md` | 全角と半角の間、全角どうし、括弧の前後にスペースを入れない。「。」「、」を使う。「！」「？」、半角カナ、全角英数字を使わない |
-| `rules/grammar.md` | 常体と敬体を混ぜない。見出しに句点を付けない。「が」で文をつながない。同じ助詞を続けない。二重否定、ら抜き言葉を使わない |
-| `rules/forbidden-words.md` | 「〜することができる」は「〜できる」、「〜を行う」「〜を実施する」は「〜する」と書く |
-| `rules/markup.md` | 見出しの階層、箇条書の記号、コードブロックの言語名、リンクの文言、表の形などのMarkdown記法 |
+| `rules/notation.md` | 全角と半角の間、全角どうし、括弧の前後にスペースを入れない。「。」「、」を使う。「！」「？」、半角カナ、全角英数字、全角のダッシュ、絵文字を使わない。漢字を7字以上続けない。外来語の語末の長音をそろえる。補助動詞と形式名詞は仮名で書く |
+| `rules/grammar.md` | 常体と敬体を混ぜない。見出しに句点を付けない。「が」で文をつながない。同じ助詞を続けない。二重否定、ら抜き言葉、二重敬語、「させていただく」を使わない。一文は100字以内、読点は3つまで |
+| `rules/forbidden-words.md` | 「〜することができる」は「〜できる」、「〜を行う」「〜を実施する」は「〜する」と書く。「いかがでしたでしょうか」のような定型の前置きと結びを使わない |
+| `rules/markup.md` | 見出しの階層、箇条書の記号、コードブロックの言語名、リンクの文言、表の形などのMarkdown記法。段落を太字のラベルとコロンで始めない |
+| `rules/structure.md` | 見出しを「〜について」で終えない。「次の3点」のように挙げた数と箇条書の項目の数を合わせる。日付と曜日を合わせる |
 
 検査で誤検出や直せない違反に気付いたときは、改善点の候補として手元のファイルにためます。たまった候補は、`docs-rules-feedback`スキルでIssueにできます。
 
@@ -101,7 +102,7 @@ docs-rules/
 ├── skills/
 │   ├── docs-rules/
 │   │   ├── SKILL.md
-│   │   ├── rules/          # 表記、文体、禁止語、Markdown記法のルール
+│   │   ├── rules/          # 表記、文体、禁止語、Markdown記法、構成のルール
 │   │   └── evaluators/     # 検査の入口（score.mjs）、textlintとmarkdownlintの設定、prh辞書、自前のtextlintルール
 │   └── docs-rules-feedback/
 │       ├── SKILL.md        # 改善点の候補をIssueにする手順
@@ -134,6 +135,8 @@ docs-rules/
 | [新しい時代に応じた国語施策について（審議経過報告）](https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kakuki/20/tosin03/09.html)（第20期国語審議会、平成7年） | [文部科学省ウェブサイト利用規約](https://www.mext.go.jp/b_menu/1351168.htm)（CC BY 4.0互換） | 文化庁の資料を基に、自分の文章で書き直して編集・加工しています。GRM-019に使います |
 | [JTF日本語標準スタイルガイド](https://www.jtf.jp/tips/styleguide)第4.0版（日本翻訳連盟） | CC BY 4.0 | 自分の文章で書き直して編集・加工しています |
 | [デジタル庁デザインシステム](https://design.digital.go.jp/dads/)（リンクテキストのページ） | 公共データ利用規約（PDL1.0、CC BY 4.0互換） | デジタル庁の資料を基に、自分の文章で書き直して編集・加工しています。MKD-010に使います |
+| [敬語の指針](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/keigo_tosin.pdf)（文化審議会答申、平成19年2月2日） | [文部科学省ウェブサイト利用規約](https://www.mext.go.jp/b_menu/1351168.htm)（CC BY 4.0互換） | 文化庁の資料を基に、自分の文章で書き直して編集・加工しています。GRM-020とGRM-021に使います |
+| [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)、[coji/natural-japanese](https://github.com/coji/natural-japanese)、[isamu/lab](https://github.com/isamu/lab)のchaff | MIT | 考え方を参考にし、文章は写さずに書き直しています。FW-003、NOT-038、NOT-039、MKD-015、STR-001〜STR-003に使います |
 
 - 上の資料の作成元は、本リポジトリの作成や内容に関わっていません。本リポジトリのルールは、作成元の見解を示すものではありません
 - CC BY-SA 4.0の資料（CommonMark Spec）は、考え方の参照にとどめ、文章をリポジトリに置きません

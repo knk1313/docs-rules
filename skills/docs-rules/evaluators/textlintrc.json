@@ -1,10 +1,10 @@
 {
   "rules": {
     "preset-ja-technical-writing": {
-      "sentence-length": false,
+      "sentence-length": { "max": 100 },
       "max-comma": false,
-      "max-ten": false,
-      "max-kanji-continuous-len": false,
+      "max-ten": { "max": 3 },
+      "max-kanji-continuous-len": { "max": 6, "allow": ["文化審議会建議", "文化審議会答申"] },
       "no-mix-dearu-desumasu": false,
       "arabic-kanji-numbers": false,
       "no-doubled-conjunction": false,
@@ -52,7 +52,8 @@
       "ja-space-after-exclamation": false,
       "ja-space-after-question": false,
       "ja-space-around-code": false,
-      "ja-space-around-link": false
+      "ja-space-around-link": false,
+      "ja-nakaguro-or-halfwidth-space-between-katakana": false
     },
     "prh": {
       "rulePaths": ["./prh/manual.yml"]

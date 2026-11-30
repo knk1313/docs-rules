@@ -7,8 +7,9 @@
 | [score.mjs](score.mjs) | 検査の入口。文書を渡すと、違反の一覧をJSONで返す |
 | [package.json](package.json)、[package-lock.json](package-lock.json) | 検査で使うパッケージと版。`score.mjs`はロックファイルの版のとおりにパッケージを入れる |
 | [textlintrc.json](textlintrc.json) | textlintの設定 |
-| [prh/manual.yml](prh/manual.yml) | textlint-rule-prhの辞書（FW-002の「〜を行う」「〜を実施する」） |
+| [prh/manual.yml](prh/manual.yml) | textlint-rule-prhの辞書（FW-002の「〜を行う」「〜を実施する」、NOT-042の仮名で書く語） |
 | [custom-rules/](custom-rules/) | 自前のtextlintルール |
+| [lib/rule-helpers.js](lib/rule-helpers.js) | 自前のtextlintルールが共通で使う部品 |
 | [docs-rules.markdownlint-cli2.jsonc](docs-rules.markdownlint-cli2.jsonc) | markdownlintの設定 |
 
 設定ファイルの名前は「.」で始めない。スキルをzipでアップロードする経路などで「.」で始まるファイルが落ちるため。`score.mjs`は`--config`で設定ファイルのパスを渡す。
@@ -82,19 +83,34 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
 
 ## textlint
 
-3プリセット（preset-ja-technical-writing、preset-jtf-style、preset-ja-spacing）を使い、`rules/`に残したルールに対応する項目だけを有効にする。どの項目がどのルールに当たるかは、各ルールの「判定」欄に書く。ルールを足すときは、`textlintrc.json`で対応する項目を有効にし、「判定」欄に書く。
+3プリセットを使い、`rules/`に残したルールに対応する項目だけを有効にする。3プリセットは、preset-ja-technical-writing、preset-jtf-style、preset-ja-spacingである。どの項目がどのルールに当たるかは、各ルールの「判定」欄に書く。ルールを足すときは、`textlintrc.json`で対応する項目を有効にし、「判定」欄に書く。
 
 自前のルールは`custom-rules/`に置き、textlintの`--rulesdir`で読み込む。ルール名はファイル名に`docs-rules/`を付けたものになる。
 
+- ファイル名は、ルールIDを小文字にしたもの（`grm-001.js`）にする。1ファイルで1ルールを判定する
+- textlintは`custom-rules/`の`.js`をすべてルールとして読み込む。ルールでないファイルは置かない
+- 共通の部品は[lib/rule-helpers.js](lib/rule-helpers.js)に置く。本文の文字列を正規表現で探すだけのルールは、`patternRule`で書く
+
 | ルール | docs-rules | 判定すること |
 | --- | --- | --- |
+| [docs-rules/fw-003](custom-rules/fw-003.js) | FW-003 | 定型の前置きと結び（「いかがでしたでしょうか」「結論から言うと」など）の語の一覧 |
 | [docs-rules/grm-001](custom-rules/grm-001.js) | GRM-001 | 本文の文末を常体と敬体に分けて数え、少ない方の文末。見出し、箇条書、表、引用の中は見ない |
 | [docs-rules/grm-006](custom-rules/grm-006.js) | GRM-006 | no-double-negative-jaが拾わない「〜ないとは言えない」「〜ないとも限らない」 |
-| [docs-rules/not-002](custom-rules/not-002.js) | NOT-002 | 全角の「．」「，」。数字に挟まれたものは小数点と桁区切りとみなし、半角に直す候補を返す |
-| [docs-rules/not-023](custom-rules/not-023.js) | NOT-023 | 全角スペースと、読点や句点の直後の半角スペース |
+| [docs-rules/grm-020](custom-rules/grm-020.js) | GRM-020 | 「お（ご）〜になられる」「おっしゃられる」などの二重敬語。「れる」を外した形を候補として返す |
+| [docs-rules/grm-021](custom-rules/grm-021.js) | GRM-021 | 「（さ）せていただく」とその活用形 |
 | [docs-rules/mkd-009](custom-rules/mkd-009.js) | MKD-009 | 語の途中に書いた「`__語__`」 |
 | [docs-rules/mkd-010](custom-rules/mkd-010.js) | MKD-010 | リンクの文言の「こちら」「ここ」「リンク」など |
 | [docs-rules/mkd-011](custom-rules/mkd-011.js) | MKD-011 | 空白だけの代替テキスト |
+| [docs-rules/mkd-015](custom-rules/mkd-015.js) | MKD-015 | 太字のラベルとコロンで始まる段落。箇条書の項目は見ない |
+| [docs-rules/not-002](custom-rules/not-002.js) | NOT-002 | 全角の「．」「，」。数字に挟まれたものは小数点と桁区切りとみなし、半角に直す候補を返す |
+| [docs-rules/not-003](custom-rules/not-003.js) | NOT-003 | no-exclamation-question-markが拾わない「‼」「⁉」「⁈」「⁇」 |
+| [docs-rules/not-023](custom-rules/not-023.js) | NOT-023 | 全角スペースと、読点や句点の直後の半角スペース |
+| [docs-rules/not-038](custom-rules/not-038.js) | NOT-038 | 本文の「—」「―」「─」「━」 |
+| [docs-rules/not-039](custom-rules/not-039.js) | NOT-039 | 見出しの外の絵文字。「©」「®」「™」「ℹ」「‼」「⁉」と矢印は除く |
+| [docs-rules/not-041](custom-rules/not-041.js) | NOT-041 | 同じ片仮名の語の、語末の「ー」のある形とない形。ない形に「ー」を足す候補を返す |
+| [docs-rules/str-001](custom-rules/str-001.js) | STR-001 | 「〜について」「〜に関して」で終わる見出し |
+| [docs-rules/str-002](custom-rules/str-002.js) | STR-002 | 「次のN点」の数と、直後の箇条書の項目の数の食い違い |
+| [docs-rules/str-003](custom-rules/str-003.js) | STR-003 | 年の入った日付と、括弧で添えた曜日の食い違い。正しい曜日を候補として返す |
 
 ## markdownlint
 

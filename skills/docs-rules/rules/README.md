@@ -6,10 +6,11 @@
 
 | ファイル | 内容 | IDのprefix |
 | --- | --- | --- |
-| [forbidden-words.md](forbidden-words.md) | 使わない言い回しと、その言い換え | `FW-` |
-| [grammar.md](grammar.md) | 文法・文体（文末、接続、否定、語の形） | `GRM-` |
-| [notation.md](notation.md) | 表記（スペース、英数字、記号、見えない文字） | `NOT-` |
+| [forbidden-words.md](forbidden-words.md) | 使わない言い回しと、その言い換え（冗長な言い回し、定型の言い回し） | `FW-` |
+| [grammar.md](grammar.md) | 文法・文体（文末、接続、否定、語の形、敬語、文の長さ） | `GRM-` |
+| [notation.md](notation.md) | 表記（スペース、英数字、漢字と仮名、記号、見えない文字） | `NOT-` |
 | [markup.md](markup.md) | Markdown記法（見出し、箇条書、コードブロック、リンク、表など） | `MKD-` |
+| [structure.md](structure.md) | 構成（見出しの文言、数の予告と項目の数、日付と曜日） | `STR-` |
 
 ## 1ルールの書き方
 
@@ -32,6 +33,7 @@
 
 - ファイルごとのprefixに3桁の連番を付ける（例：`FW-001`、`GRM-015`、`NOT-022`）
 - 削除したルールの番号は再利用しない。番号が飛んでいるのは、使わなくなったルールを消したためである
+- 各ファイルでは、ルールを節（`##`）に分けて置く。節の中は、IDの小さい順に並べる
 
 ## 判定の書き方
 
@@ -40,7 +42,7 @@
 - textlintのルール名は、パッケージ名の`textlint-rule-`prefixを除いた形で書く（例：`no-dropping-the-ra`）
 - markdownlintのルール名はMD番号で書く（例：`MD004`）
 - prh辞書で判定するルールは`機械（textlint：prh）`と書く。辞書の項目にルールIDを書き、採点結果ではそのIDを返す
-- `evaluators/custom-rules/`に置いた自前のtextlintルールは、ルール名の前に`docs-rules/`を付ける（例：`機械（textlint：docs-rules/grm-001）`）
+- `evaluators/custom-rules/`に置いた自前のtextlintルールは、ルール名の前に`docs-rules/`を付ける。例は`機械（textlint：docs-rules/grm-001）`である
 - 判定手段が複数あるときは「、」で区切って並べる。ツールが違うときは、ツール名ごとに続けて並べる（例：`機械（markdownlint：MD034、textlint：docs-rules/mkd-010）`）
 
 ## 出典の書き方
@@ -59,5 +61,9 @@
 | markdownlint | markdownlintの各ルール | MD番号（例：`MD004`） |
 | デジタル庁デザインシステム | デジタル庁『デジタル庁デザインシステム』（Markdown版、2026年10月21日版） | ページの名前（例：`リンクテキスト`） |
 | 国語審議会の審議経過報告 | 第20期国語審議会『新しい時代に応じた国語施策について（審議経過報告）』（平成7年11月） | 報告の項目番号（例：`Ⅰ4(1)ア`） |
+| 敬語の指針 | 文化審議会答申『敬語の指針』（平成19年2月2日） | 章・節・項目の番号（例：`第2章第2の6(2)`） |
+| yomiyasu | [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)（コミット3979c75、2026年11月25日） | ファイルと、節の番号か名前（例：`` `references/slop-catalog.md` 6 ``） |
+| natural-japanese | [coji/natural-japanese](https://github.com/coji/natural-japanese)（コミット840bd40、2026年11月6日） | `skills/natural-japanese/`からのファイルと、節の番号（例：`` `SKILL.md` 2 ``） |
+| chaff | [isamu/lab](https://github.com/isamu/lab)のchaff（コミット843497a、2026年11月29日） | ルールのファイル（例：`` `text/packages/chaff/rules/date-weekday-mismatch.yaml` ``） |
 
-『公用文作成の考え方』と国語審議会の審議経過報告から書き直したルールは、文化庁の資料を基に編集・加工したものである。両資料は文部科学省ウェブサイト利用規約に従う。デジタル庁デザインシステムから書き直したルールは、同資料を基に編集・加工したものである。同資料は公共データ利用規約（PDL1.0）に従う。
+『公用文作成の考え方』、国語審議会の審議経過報告、『敬語の指針』から書き直したルールは、文化庁の資料を基に編集・加工したものである。これらの資料は文部科学省ウェブサイト利用規約に従う。yomiyasu、natural-japanese、chaffは、どれもMITライセンスで公開されている。docs-rulesはその考え方を参考にし、文章は写さずに書き直した。デジタル庁デザインシステムから書き直したルールは、同資料を基に編集・加工したものである。同資料は公共データ利用規約（PDL1.0）に従う。

@@ -4,15 +4,14 @@
 // 数字に挟まれたもの（「1．5」「1，000」）は小数点と桁区切りのため、半角の「.」「,」に直す候補を返す。
 // jtf-style/1.2.2 は1つのテキストで最初の1つしか指摘せず、すべて半角に直す候補を返すため、このルールで置き換えた。
 
+const { fixable } = require("../lib/rule-helpers.js");
+
 const TARGET = /[．，]/g;
 const DIGIT = /[0-9０-９]/;
 const REPLACE = { "．": "。", "，": "、" };
 const REPLACE_IN_NUMBER = { "．": ".", "，": "," };
 
-module.exports = {
-  linter: reporter,
-  fixer: reporter,
-};
+module.exports = fixable(reporter);
 
 function reporter(context) {
   const { Syntax, RuleError, report, getSource, fixer, locator } = context;
