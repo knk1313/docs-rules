@@ -1,7 +1,7 @@
 {
   "name": "docs-rules",
   "owner": {
-    "name": "Yuta Kondo"
+    "name": "knk1313"
   },
   "description": "docs-rules スキルを Claude Code プラグインとして配布するマーケットプレイス",
   "plugins": [
