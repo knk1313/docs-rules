@@ -8,9 +8,11 @@
 
 ## 何をするか
 
-スキルを入れると、Claude Codeは日本語の文書を書く前に`rules/`のルールを読み、書き終えた後に`evaluators/score.mjs`で検査して、違反を直します。ルールはすべて、textlintとmarkdownlintで機械的に検査できるものだけに絞っています。
+スキルを入れると、Claude Codeは日本語の文書を書き終えた後に`evaluators/score.mjs`で検査して、違反を直します。ルールはすべて、textlintとmarkdownlintで機械的に検査できるものだけに絞っています。
 
-機械では見分けにくい書き方は、`guides/`に指針として置き、書く前に読ませます。次の2種類があります。
+ルール集は、書く前に通して読ませません。書く前は`SKILL.md`にある短い要点だけを守り、検査で違反したルールの節だけを`evaluators/lookup.mjs`で読ませます。ルールと指針を全部読むと、1回の利用で3万字ほどを読み込むためです。
+
+機械では見分けにくい書き方は、`guides/`に指針として置きます。主な指針は`SKILL.md`の要点に入れ、詳しくはIDで引きます。次の2種類があります。
 
 - `guides/writing.md`：結論を先に書く、一文に論点を一つにする、生成された文章に出やすい型を避ける、などの書き方の指針
 - `guides/doc-types.md`：README、手順書、報告、議事録、IssueとPRなど、文書の役割ごとに置く要素と順番
@@ -115,7 +117,7 @@ docs-rules/
 │   │   ├── SKILL.md
 │   │   ├── rules/          # 表記、文体、禁止語、Markdown記法、構成のルール（機械で検査する）
 │   │   ├── guides/         # 書き方の指針と、文書の役割ごとの指針（書き手が守る）
-│   │   └── evaluators/     # 検査の入口（score.mjs）、意味の差分の検査（diff.mjs）、textlintとmarkdownlintの設定、prh辞書、自前のtextlintルール
+│   │   └── evaluators/     # 検査の入口（score.mjs）、意味の差分の検査（diff.mjs）、ルールの節の抜き出し（lookup.mjs）、textlintとmarkdownlintの設定、prh辞書、自前のtextlintルール
 │   └── docs-rules-feedback/
 │       ├── SKILL.md        # 改善点の候補をIssueにする手順
 │       └── scripts/        # 改善点の候補をためる（feedback.mjs）
