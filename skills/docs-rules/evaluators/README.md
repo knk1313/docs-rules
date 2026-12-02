@@ -6,6 +6,7 @@
 | --- | --- |
 | [score.mjs](score.mjs) | 検査の入口。文書を渡すと、違反の一覧をJSONで返す |
 | [diff.mjs](diff.mjs) | 意味の差分の検査。直す前と後の文書を渡すと、数値や否定などの変わった語をJSONで返す |
+| [lookup.mjs](lookup.mjs) | ルールと指針の節の抜き出し。IDか`score.mjs`の出力を渡すと、`rules/`と`guides/`から該当する節だけを出す |
 | [package.json](package.json)、[package-lock.json](package-lock.json) | 検査で使うパッケージと版。`score.mjs`はロックファイルの版のとおりにパッケージを入れる |
 | [textlintrc.json](textlintrc.json) | textlintの設定 |
 | [prh/manual.yml](prh/manual.yml) | textlint-rule-prhの辞書（FW-002の「〜を行う」「〜を実施する」、FW-004の重言、NOT-042の仮名で書く語、NOT-043の誤字、NOT-046の送り仮名） |
@@ -20,9 +21,11 @@
 ```bash
 node skills/docs-rules/evaluators/score.mjs [--body] <文書のパス>...
 node skills/docs-rules/evaluators/diff.mjs <直す前の文書> <直した後の文書>
+node skills/docs-rules/evaluators/lookup.mjs <ID>...
+node skills/docs-rules/evaluators/lookup.mjs --violations <score.mjsの出力のJSONのパス>
 ```
 
-`diff.mjs`の使い方と出力は、ファイルの先頭のコメントと[SKILL.md](../SKILL.md)の「意味の差分を確かめる」を参照。
+`diff.mjs`の使い方と出力は、ファイルの先頭のコメントと[SKILL.md](../SKILL.md)の「意味の差分を確かめる」を参照。`lookup.mjs`は、「### <ID>」で始まる見出しから、次の見出しの手前までを出す。見つからないIDがあると、終了コード1を返す。
 
 - 前提：Node.js 22.12以上とnpm。検査で使うtextlintが22.12以上を、markdownlint-cli2が22以上を求める。`score.mjs`は標準モジュールだけで書いてあり、利用者に事前の`npm install`を求めない
 - 文書を二つ以上渡すと、ツールの起動を1回にまとめて検査し、文書ごとの結果を配列で返す

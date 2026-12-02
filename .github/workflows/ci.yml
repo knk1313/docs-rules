@@ -45,3 +45,6 @@ jobs:
           node-version: 22
       - name: ルールのケース集の検査
         run: node tests/run-cases.mjs
+      # SKILL.mdの要点が挙げるIDが、rules/とguides/に残っているかを確かめる
+      - name: SKILL.mdのIDの検査
+        run: node tests/check-skill-refs.mjs
