@@ -4,5 +4,6 @@
   "author": {
     "name": "knk1313"
   },
-  "repository": "https://github.com/knk1313/docs-rules"
+  "repository": "https://github.com/knk1313/docs-rules",
+  "license": "MIT"
 }
