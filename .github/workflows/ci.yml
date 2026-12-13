@@ -48,3 +48,6 @@ jobs:
       # SKILL.mdの要点が挙げるIDが、rules/とguides/に残っているかを確かめる
       - name: SKILL.mdのIDの検査
         run: node tests/check-skill-refs.mjs
+      # スキルの置き場所がシンボリックリンクでも、lookup.mjsが節を出すかを確かめる
+      - name: リンク経由のlookup.mjsの検査
+        run: node tests/check-lookup-symlink.mjs
