@@ -14,7 +14,7 @@
 // 終了コード:
 //   0 すべての節を出した / 1 見つからないIDがある / 2 引数の誤り
 
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -109,6 +109,18 @@ function main(argv) {
   return EXIT_OK;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// 直接実行されたときだけ main を呼ぶ（tests/check-skill-refs.mjs などから import されたときは呼ばない）。
+// スキルの置き場所がシンボリックリンクだと、import.meta.url はリンクを解いた実パスになり、
+// process.argv[1] はリンクのままのパスになる。両方のリンクを解いてから比べる。
+function isMain() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isMain()) {
   process.exit(main(process.argv.slice(2)));
 }

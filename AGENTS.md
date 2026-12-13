@@ -167,7 +167,7 @@ node tests/check-skill-refs.mjs
 - 誤検出を直したときは、誤検出した文を正例に足す
 - ルールを足すときは、`evaluators/textlintrc.json`で対応する判定手段を有効にし、ルールの「判定」欄に書く。「重要度」と「確度」も書く
 - ルールを消すときは、対応する判定手段を`evaluators/textlintrc.json`で無効にする。残したままだと、`rule_id`が`null`の指摘が出る
-- PRと`main`へのpushでは、GitHub Actionsが三つの検査を実行する。`claude plugin validate`、`tests/run-cases.mjs`、`tests/check-skill-refs.mjs`である。ワークフローは`.github/workflows/ci.yml`に置く。依存パッケージとアクションの版は、Dependabot（`.github/dependabot.yml`）が週に1回確かめる
+- PRと`main`へのpushでは、GitHub Actionsが四つの検査を実行する。`claude plugin validate`と、`tests/`の三つのスクリプトである。ワークフローは`.github/workflows/ci.yml`に置く。依存パッケージとアクションの版は、Dependabot（`.github/dependabot.yml`）が週に1回確かめる
 
 ### PRの作り方
 
