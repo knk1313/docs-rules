@@ -180,3 +180,21 @@ PRを作成する前に、以下を確認する。
 - `.github/pull_request_template.md`の全項目を埋める。空欄の項目があるPRは、レビューせずに閉じる。該当しない項目は「なし」と書く
 - AIエージェントがPRを出すときは、上の「外部からの貢献」の条件を満たす
 - 上の「ルールを直したときの確認」を済ませる
+
+## コマンド
+
+リポジトリのルートで実行する。事前のインストールとビルドは要らない。検査で使うパッケージは、`score.mjs`が初回に自分で入れる。
+
+| 目的 | コマンド |
+| --- | --- |
+| ルールのケース集のテスト | `node tests/run-cases.mjs` |
+| `SKILL.md`のIDのテスト | `node tests/check-skill-refs.mjs` |
+| リンク経由の`lookup.mjs`のテスト | `node tests/check-lookup-symlink.mjs` |
+| 文書の検査 | `node skills/docs-rules/evaluators/score.mjs <文書のパス>` |
+| プラグインの検証 | `claude plugin validate .` |
+
+## 終える前の確認
+
+「終わった」と答える前に、上の表のうち、変更に関わるテストと検査を実行し、結果を返答に書く。実行できなかったものがあれば、そのことも書く。
+
+PRを出す前に、変更の経緯を知らない状態で差分を見直す（Claude Codeでは`/code-review`）。同じ指摘が繰り返し出るときは、このファイルにルールとして足す。
