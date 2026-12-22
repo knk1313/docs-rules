@@ -193,6 +193,16 @@ PRを作成する前に、以下を確認する。
 | 文書の検査 | `node skills/docs-rules/evaluators/score.mjs <文書のパス>` |
 | プラグインの検証 | `claude plugin validate .` |
 
+## 権限
+
+Claude Codeで実行できるコマンドは、`.claude/settings.json`の`permissions`と`sandbox`で決める。設定は人間が変える。
+
+- 設定で許可されていても、上の「git操作」の決まりを守る。`git add`や`git commit`は確認なしで通るが、人間が依頼したときだけ実行する
+- 禁止されたコマンドを、`git -C`のような別の書き方で実行しない
+- サンドボックスの中では、書き込みはリポジトリと一時ディレクトリに、通信は`sandbox.network.allowedDomains`のホストに限られる
+- `sandbox.excludedCommands`のコマンド（`git switch`、`gh`など）は、単独で実行する。`&&`でつなぐとサンドボックスの中で動き、途中で失敗することがある
+- `bypassPermissions`は使わない。確認が飛ばされるためである
+
 ## 終える前の確認
 
 「終わった」と答える前に、上の表のうち、変更に関わるテストと検査を実行し、結果を返答に書く。実行できなかったものがあれば、そのことも書く。
