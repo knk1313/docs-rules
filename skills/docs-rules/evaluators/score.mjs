@@ -9,6 +9,7 @@
 // --body は、IssueやPRの本文のように、題名を別の欄に書く文書として採点する。文書が見出し1で始まらなくても指摘しない（MKD-002 の MD041）。
 // --paper は、論文として採点する。「適用：論文」と書いたルール（rules/paper.md）を、ほかのルールに足して検査する。
 // どちらも、渡したすべての文書に効く。
+// 拡張子が .txt の文書（大文字小文字を問わない）はMarkdownではないため、Markdownの記法のルール（MKD-）を検査しない。
 // 拡張子が .tex の文書は、LaTeXの原稿として読む。--paper がなくても論文として検査し、markdownlint は使わない（lib/latex.mjs）。
 // Node.js の標準モジュールだけで書き、利用者に npm install を求めない。
 //
@@ -579,6 +580,24 @@ function isMarkdownOnly(rule) {
   return rule.id.startsWith("MKD-") || rule.id === "PCK-003";
 }
 
+/**
+ * プレーンテキストの文書で外す指摘かを見る。Markdown記法のルールの指摘と、対応するルールのない markdownlint の指摘である。
+ * markdownlint でも記法以外のルール（MD026）の指摘は残す。
+ */
+function isMarkdownNotation(violation) {
+  if (violation.rule_id) return violation.rule_id.startsWith("MKD-");
+  return violation.checker.startsWith("markdownlint：");
+}
+
+/**
+ * textlint に渡す文書を返す。textlint は「.TXT」のように大文字を含む拡張子を読み飛ばすため、
+ * 小文字の拡張子で写しを作る。指摘は元の文書の violations に足す。
+ */
+function textlintTarget(doc, file) {
+  writeFileSync(file, doc.source);
+  return { ...doc, file };
+}
+
 /** LaTeXの原稿から本文を取り出してファイルに書き、textlint に渡す文書を返す。 */
 function extractText(doc, file) {
   const extracted = toText(doc.source);
@@ -643,7 +662,7 @@ async function main() {
       process.stderr.write(`文書を読めない: ${arg}（${e.code ?? e.message}）\n`);
       return EXIT_USAGE;
     }
-    docs.push({ arg, file, tex: /\.tex$/i.test(file), source,lines: source.split(/\r?\n/), violations: [] });
+    docs.push({ arg, file, tex: /\.tex$/i.test(file), txt: /\.txt$/i.test(file), source,lines: source.split(/\r?\n/), violations: [] });
   }
   const ruleIndex = loadRules();
   const texDocs = docs.filter((doc) => doc.tex);
@@ -652,9 +671,11 @@ async function main() {
   let workDir = null;
   try {
     const packagesDir = ensurePackages();
-    if (texDocs.length > 0) workDir = mkdtempSync(join(tmpdir(), "docs-rules-latex-"));
+    const needsCopy = (doc) => doc.txt && !doc.file.endsWith(".txt");
+    if (texDocs.length > 0 || markdownDocs.some(needsCopy)) workDir = mkdtempSync(join(tmpdir(), "docs-rules-work-"));
     const extracted = texDocs.map((doc, i) => extractText(doc, join(workDir, `${i}.md`)));
-    await runTextlint([...markdownDocs, ...extracted], packagesDir, ruleIndex);
+    const targets = markdownDocs.map((doc, i) => (needsCopy(doc) ? textlintTarget(doc, join(workDir, `${i}.txt`)) : doc));
+    await runTextlint([...targets, ...extracted], packagesDir, ruleIndex);
     runMarkdownlint(markdownDocs, packagesDir, ruleIndex, { body: args.body });
     const projects = loadProjects(texDocs);
     texDocs.forEach((doc, i) => {
@@ -674,6 +695,7 @@ async function main() {
     const skipped = [];
     for (const rule of ruleIndex.rules.values()) {
       if (rule.judge !== "機械" || (rule.paperOnly && !args.paper && !doc.tex)) continue;
+      if (doc.txt && rule.id.startsWith("MKD-")) continue;
       if (rule.checkers.length === 0) {
         skipped.push({ rule_id: rule.id, reason: "「判定」欄に判定手段が書いていない" });
       } else if (doc.tex ? !isMarkdownOnly(rule) : rule.checkers.some((c) => !c.startsWith("latex："))) {
@@ -685,7 +707,7 @@ async function main() {
     // textlint は custom-rules/ のルールをすべて動かすため、論文だけのルールの指摘は、ここで外す。LaTeXの原稿では、外す指摘をすでに外してある
     const paper = args.paper && !doc.tex ? paperLines(doc.source) : null;
     const applied = doc.violations.filter((v) => (paper ? !isPaperFormat(v, paper) : doc.tex || !ruleIndex.rules.get(v.rule_id)?.paperOnly));
-    const violations = mergeDuplicates(applied);
+    const violations = mergeDuplicates(doc.txt ? applied.filter((v) => !isMarkdownNotation(v)) : applied);
     violations.sort((a, b) => (a.line ?? 0) - (b.line ?? 0));
     return {
       file: doc.arg,

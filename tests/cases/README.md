@@ -32,5 +32,6 @@ PRと`main`へのpushでは、GitHub Actionsが同じコマンドを実行する
 - IssueやPRの本文として検査する例は、情報文字列の末尾に`body`を付ける（`markdown ok body`）。`score.mjs`に`--body`を付けて検査する
 - 論文だけのルールの例は、末尾に`paper`を付ける（`markdown ng paper`）。`score.mjs`に`--paper`を付けて検査する
 - LaTeXの原稿の例は、情報文字列を`latex ng`か`latex ok`にし、`paper-latex.md`に置く。bibファイルが要る例は、`filecontents`環境で中に書く
+- プレーンテキスト（`.txt`）の例は、情報文字列を`text ng`か`text ok`にする
 - 中にコードブロックを含む例は、外側を「````」で囲む
 - 行末の空白や見えない文字は、`{{U+0020}}`のように文字の番号で書く。`run-cases.mjs`がその文字に置き換える
