@@ -15,10 +15,11 @@
 | --- | --- | --- |
 | [writing.md](writing.md) | どの文書にも当てはまる書き方（書く前に、直すとき、構成、文、語、生成調の型、敬語） | `WRT-` |
 | [doc-types.md](doc-types.md) | 文書の役割ごとの、置く要素と順番（README、手順書、報告、議事録、IssueとPRなど） | `DOC-` |
+| [paper.md](paper.md) | 論文だけに当てはまる書き方（今は枠だけ） | `PAP-` |
 
 ## 1項目の書き方
 
-`writing.md`の項目は、次の型で書く。
+`writing.md`と`paper.md`の項目は、次の型で書く。
 
 ```markdown
 ### WRT-001 指針の要約（「〜しない」「〜にする」の形で書く）
