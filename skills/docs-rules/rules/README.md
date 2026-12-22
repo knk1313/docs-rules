@@ -11,6 +11,7 @@
 | [notation.md](notation.md) | 表記（スペース、英数字、漢字と仮名、記号、見えない文字） | `NOT-` |
 | [markup.md](markup.md) | Markdown記法（見出し、箇条書、コードブロック、リンク、表など） | `MKD-` |
 | [structure.md](structure.md) | 構成（見出しの文言、数の予告と項目の数、日付と曜日） | `STR-` |
+| [paper.md](paper.md) | 論文だけのルール（図表、数値、参考文献、章の中身）。`score.mjs`に`--paper`を付けたときだけ検査する | `PCK-` |
 
 ## 1ルールの書き方
 
@@ -30,6 +31,7 @@
 
 - 見出しは`### <ID> <要約>`の形に固定する。`evaluators/score.mjs`はIDで違反を返す
 - 項目名の後のコロンは全角の「：」で書き、後ろにスペースを入れない
+- 論文だけのルールには、「出典」の次に「適用：論文」の行を足す。`score.mjs`は、この行のあるルールを`--paper`のときだけ使う
 - 「重要度」と「確度」は、`score.mjs`が違反の`severity`と`confidence`にそのまま出す。値は次の表から選ぶ
 
 | 項目 | 値 | 意味 |
@@ -75,5 +77,6 @@
 | yomiyasu | [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)（コミット3979c75、2026年11月25日） | ファイルと、節の番号か名前（例：`` `references/slop-catalog.md` 6 ``） |
 | natural-japanese | [coji/natural-japanese](https://github.com/coji/natural-japanese)（コミット840bd40、2026年11月6日） | `skills/natural-japanese/`からのファイルと、節の番号（例：`` `SKILL.md` 2 ``） |
 | chaff | [isamu/lab](https://github.com/isamu/lab)のchaff（コミット843497a、2026年11月29日） | ルールのファイル（例：`` `text/packages/chaff/rules/date-weekday-mismatch.yaml` ``） |
+| 論文執筆のチェックリスト | 論文の執筆で使うチェックリスト（2026年12月22日に受け取った版。公開された資料ではない） | 章の名前（例：`評価実験`） |
 
 『公用文作成の考え方』、国語審議会の審議経過報告、『敬語の指針』から書き直したルールは、文化庁の資料を基に編集・加工したものである。これらの資料は文部科学省ウェブサイト利用規約に従う。yomiyasu、natural-japanese、chaffは、どれもMITライセンスで公開されている。docs-rulesはその考え方を参考にし、文章は写さずに書き直した。デジタル庁デザインシステムから書き直したルールは、同資料を基に編集・加工したものである。同資料は公共データ利用規約（PDL1.0）に従う。

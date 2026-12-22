@@ -19,7 +19,7 @@ const SKILL_DIR = join(ROOT, "skills", "docs-rules");
 
 const sections = loadSections(SKILL_DIR);
 const text = readFileSync(join(SKILL_DIR, "SKILL.md"), "utf8");
-const ids = [...new Set(text.match(/\b(?:NOT|GRM|FW|MKD|STR|WRT|DOC|PAP)-\d{3}\b/g) ?? [])];
+const ids = [...new Set(text.match(/\b(?:NOT|GRM|FW|MKD|STR|PCK|WRT|DOC|PAP)-\d{3}\b/g) ?? [])];
 const missing = ids.filter((id) => !sections.has(id));
 
 if (missing.length > 0) {

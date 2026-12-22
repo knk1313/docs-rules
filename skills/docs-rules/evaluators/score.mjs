@@ -2,12 +2,13 @@
 // docs-rules のルールベース採点の入口（#21）。
 //
 // 使い方（リポジトリの直下から）:
-//   node skills/docs-rules/evaluators/score.mjs [--body] <文書のパス>...
+//   node skills/docs-rules/evaluators/score.mjs [--body] [--paper] <文書のパス>...
 //
 // textlint と markdownlint-cli2 を呼び、結果を docs-rules のルールIDに直して JSON で返す。
 // 文書を二つ以上渡すと、ツールの起動を1回にまとめて採点し、文書ごとの結果を配列で返す。
 // --body は、IssueやPRの本文のように、題名を別の欄に書く文書として採点する。文書が見出し1で始まらなくても指摘しない（MKD-002 の MD041）。
-// 渡したすべての文書に効く。
+// --paper は、論文として採点する。「適用：論文」と書いたルール（rules/paper.md）を、ほかのルールに足して検査する。
+// どちらも、渡したすべての文書に効く。
 // Node.js の標準モジュールだけで書き、利用者に npm install を求めない。
 //
 // 採点で使うパッケージは、初回の実行で package-lock.json の版のとおりに利用者のキャッシュへ入れる（npm ci）。
@@ -58,12 +59,14 @@ function checkNodeVersion() {
 
 /** 引数を読む。誤りがあれば error に理由を入れる。 */
 function parseArgs(argv) {
-  const args = { files: [], body: false };
+  const args = { files: [], body: false, paper: false };
   for (const arg of argv) {
     if (arg === "-h" || arg === "--help") {
       args.help = true;
     } else if (arg === "--body") {
       args.body = true;
+    } else if (arg === "--paper") {
+      args.paper = true;
     } else if (arg.startsWith("-")) {
       args.error = `知らないオプション: ${arg}`;
       break;
@@ -142,7 +145,7 @@ function loadRules() {
     for (const { line } of linesOutsideCode(readFileSync(path, "utf8"))) {
       const heading = line.match(/^### ([A-Z]+-\d{3}) (.+)$/);
       if (heading) {
-        current = { id: heading[1], summary: heading[2], judge: null, severity: null, confidence: null, checkers: [] };
+        current = { id: heading[1], summary: heading[2], judge: null, severity: null, confidence: null, paperOnly: false, checkers: [] };
         rules.set(current.id, current);
         continue;
       }
@@ -150,6 +153,11 @@ function loadRules() {
       const grade = line.match(/^- (重要度|確度)：(.+)$/);
       if (grade && current) {
         current[grade[1] === "重要度" ? "severity" : "confidence"] = grade[2].trim();
+        continue;
+      }
+      // 「適用：論文」のルールは、--paper を付けたときだけ使う
+      if (current && /^- 適用：論文$/.test(line.trimEnd())) {
+        current.paperOnly = true;
         continue;
       }
       const judge = line.match(/^- 判定：(.+)$/);
@@ -532,12 +540,41 @@ function mergeDuplicates(violations) {
   return out;
 }
 
+/**
+ * 論文の書式として正しい箇所の行番号を返す。--paper のときに、表記と文体のルールの指摘を外すために使う。
+ * - references：参考文献の節の行。著者名や題目を「.」「,」で区切る形は、投稿先が決めている
+ * - captions：図表のキャプションの行（「図1：概要」）。句点を付けない
+ */
+function paperLines(text) {
+  const references = new Set();
+  const captions = new Set();
+  let depth = 0;
+  for (const { line, number } of linesOutsideCode(text)) {
+    const heading = line.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/);
+    if (heading && (depth === 0 || heading[1].length <= depth)) {
+      const name = heading[2].replace(/^第?[0-9]+(?:\.[0-9]+)*[章節.]?\s*/, "");
+      depth = /^(?:参考文献|引用文献|文献|references|bibliography)$/i.test(name) ? heading[1].length : 0;
+    } else if (depth > 0) {
+      references.add(number);
+    }
+    if (/^\s*[図表]\s*(?:[A-Z][.-]?)?[0-9]+(?:[.-][0-9]+)*(?:[：:．.。\s]|$)/.test(line)) captions.add(number);
+  }
+  return { references, captions };
+}
+
+/** 論文の書式として正しい箇所への指摘かを見る。論文だけのルールとMarkdown記法のルールの指摘は外さない。 */
+function isPaperFormat(violation, { references, captions }) {
+  if (references.has(violation.line) && /^(?:NOT|GRM|FW)-/.test(violation.rule_id ?? "")) return true;
+  return captions.has(violation.line) && violation.checker === "textlint：ja-no-mixed-period";
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help || args.files.length === 0 || args.error) {
     if (args.error) process.stderr.write(`${args.error}\n`);
-    process.stderr.write("使い方: node score.mjs [--body] <文書のパス>...\n");
+    process.stderr.write("使い方: node score.mjs [--body] [--paper] <文書のパス>...\n");
     process.stderr.write("  --body  IssueやPRの本文として検査する。文書が見出し1で始まらなくても指摘しない\n");
+    process.stderr.write("  --paper 論文として検査する。論文だけのルール（rules/paper.md）を足す\n");
     return args.help ? EXIT_OK : EXIT_USAGE;
   }
   // Node.js が古いと textlint を実行できないため、ツールを実行できなかったときと同じ終了コードで止める
@@ -581,7 +618,7 @@ async function main() {
   const checked = [];
   const skipped = [];
   for (const rule of ruleIndex.rules.values()) {
-    if (rule.judge !== "機械") continue;
+    if (rule.judge !== "機械" || (rule.paperOnly && !args.paper)) continue;
     if (rule.checkers.length === 0) {
       skipped.push({ rule_id: rule.id, reason: "「判定」欄に判定手段が書いていない" });
       continue;
@@ -591,7 +628,10 @@ async function main() {
   checked.sort();
 
   const results = docs.map((doc) => {
-    const violations = mergeDuplicates(doc.violations);
+    // textlint は custom-rules/ のルールをすべて動かすため、論文だけのルールの指摘は、ここで外す
+    const paper = args.paper ? paperLines(doc.source) : null;
+    const applied = doc.violations.filter((v) => (paper ? !isPaperFormat(v, paper) : !ruleIndex.rules.get(v.rule_id)?.paperOnly));
+    const violations = mergeDuplicates(applied);
     violations.sort((a, b) => (a.line ?? 0) - (b.line ?? 0));
     return {
       file: doc.arg,
