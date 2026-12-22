@@ -24,6 +24,9 @@ Avoid patterns common in generated text that machines detect poorly.
 - Do not write that a tool 「寄り添う」 or 「支える」, or get by with metaphorical verbs (WRT-020)
 - State verified facts flatly, and mark guesses and unverified points as such (WRT-017)
 - Explain technical terms and abbreviations at first use (WRT-013)
+- Use one word per concept throughout the document (WRT-023)
+- Write for a reader who never saw the conversation. Do not mention the request or instructions (「ご要望に合わせ」), and include the user's illustrative examples only when the document needs them (WRT-022)
+- When a format or template is specified, follow it exactly; add no headings or content unless instructed (WRT-001)
 - When revising, do not add content absent from the original or change the degree of certainty (WRT-002)
 
 Also avoid the violations the checks often report.
