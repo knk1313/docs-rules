@@ -126,6 +126,7 @@ docs-rules/
 │   │   ├── SKILL.md
 │   │   ├── rules/          # 表記、文体、禁止語、Markdown記法、構成のルール（機械で検査する）
 │   │   ├── guides/         # 書き方の指針と、文書の役割ごとの指針（書き手が守る）
+│   │   ├── references/     # 特定の場面だけで読む手順（意味の差分、文脈のない読み手、改善点の候補）
 │   │   └── evaluators/     # 検査の入口（score.mjs）、意味の差分の検査（diff.mjs）、ルールの節の抜き出し（lookup.mjs）、textlintとmarkdownlintの設定、prh辞書、自前のtextlintルール
 │   └── docs-rules-feedback/
 │       ├── SKILL.md        # 改善点の候補をIssueにする手順
