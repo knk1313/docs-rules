@@ -152,7 +152,7 @@ docs-rules/
 
 ## 利用条件
 
-`skills/docs-rules/rules/`の一部は、次の資料を基に編集・加工したものです。各ルールの「出典」欄に、資料名と該当箇所を書いています。
+`skills/docs-rules/`の`rules/`と`guides/`の一部は、次の資料を基に編集・加工したものです。各ルールの「出典」欄に、資料名と該当箇所を書いています。
 
 | 資料 | 資料の利用条件 | 本リポジトリでの扱い |
 | --- | --- | --- |
@@ -162,6 +162,7 @@ docs-rules/
 | [デジタル庁デザインシステム](https://design.digital.go.jp/dads/)（リンクテキストのページ） | 公共データ利用規約（PDL1.0、CC BY 4.0互換） | デジタル庁の資料を基に、自分の文章で書き直して編集・加工しています。MKD-010に使います |
 | [敬語の指針](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/keigo_tosin.pdf)（文化審議会答申、平成19年2月2日） | [文部科学省ウェブサイト利用規約](https://www.mext.go.jp/b_menu/1351168.htm)（CC BY 4.0互換） | 文化庁の資料を基に、自分の文章で書き直して編集・加工しています。GRM-020とGRM-021に使います |
 | [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)、[coji/natural-japanese](https://github.com/coji/natural-japanese)、[isamu/lab](https://github.com/isamu/lab)のchaff | MIT | 考え方を参考にし、文章は写さずに書き直しています。FW-003、NOT-038、NOT-039、MKD-015、STR-001〜STR-003に使います |
+| [enunun/system-development-skills](https://github.com/enunun/system-development-skills)のdocumentation-guidelines | MIT | 考え方を参考にし、文章は写さずに書き直しています。`guides/`のWRT-001、WRT-022、WRT-023に使います |
 
 - 上の資料の作成元は、本リポジトリの作成や内容に関わっていません。本リポジトリのルールは、作成元の見解を示すものではありません
 - CC BY-SA 4.0の資料（CommonMark Spec）は、考え方の参照にとどめ、文章をリポジトリに置きません
