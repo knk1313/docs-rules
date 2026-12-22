@@ -9,7 +9,7 @@ Write Japanese documents to shared rules and verify them by machine. Machine-che
 
 Write the documents, the report, and your replies in Japanese.
 
-`<スキルのディレクトリ>` (skill directory) is the absolute path of the directory containing this SKILL.md. Claude Code shows it as "Base directory for this skill" when it loads the skill.
+`<スキルのディレクトリ>` is the absolute path of the directory containing this SKILL.md.
 
 ## 1. Learn the key points before writing (書く前の要点を押さえる)
 
@@ -21,7 +21,7 @@ Avoid patterns common in generated text that machines detect poorly.
 - Make one point per sentence (WRT-008)
 - Vary the length and structure of sections to fit the content, and do not repeat the same pattern 3 times in a row (WRT-005)
 - Write cause and history as prose; use bullets only for independent items (WRT-006)
-- Do not negate something nobody said, in the form 「AではなくB」 (not A but B). Do not list 3 items just for rhythm (WRT-018, WRT-019)
+- Do not negate something nobody said, in the form 「AではなくB」. Do not list 3 items just for rhythm (WRT-018, WRT-019)
 - Do not use stock phrases, exaggeration, or words with no fixed meaning such as 「温度感」; write what changes and how (WRT-015, WRT-016)
 - Do not make a tool the subject and write 「寄り添う」 or 「支える」. Do not get by with metaphorical verbs (WRT-020)
 - State verified facts flatly, and mark guesses and unverified points as such (WRT-017)
@@ -30,7 +30,7 @@ Avoid patterns common in generated text that machines detect poorly.
 
 Also avoid the violations the checks often report. This reduces later fixes.
 
-- Do not mix 常体 and 敬体 (plain and polite style) (GRM-001)
+- Do not mix 常体 and 敬体 (GRM-001)
 - Keep each sentence within 100 characters, with at most 3 読点 (「、」) (GRM-022, GRM-023)
 - Do not repeat the same particle within a sentence, and do not chain 3 or more nouns with 「の」 (GRM-005)
 - Do not put a space between full-width and half-width characters. Use 「。」 and 「、」 for punctuation (NOT-022, NOT-002)
@@ -47,15 +47,15 @@ node <スキルのディレクトリ>/evaluators/lookup.mjs DOC-002
 | ID | Document role (文書の役割) |
 | --- | --- |
 | DOC-001 | README |
-| DOC-002 | 手順書とガイド (procedures and guides) |
-| DOC-003 | 仕様と設計の文書 (specs and design documents) |
-| DOC-004 | 調査と分析の報告 (research and analysis reports) |
-| DOC-005 | 議事録 (meeting minutes) |
-| DOC-006 | 提案と検討のメモ (proposal and consideration memos) |
-| DOC-007 | 作業の報告とまとめ (work reports and summaries) |
-| DOC-008 | IssueとPR (Issues and PRs) |
-| DOC-009 | リリースノートと変更履歴 (release notes and changelogs) |
-| DOC-010 | 論文 (academic papers) |
+| DOC-002 | 手順書とガイド |
+| DOC-003 | 仕様と設計の文書 |
+| DOC-004 | 調査と分析の報告 |
+| DOC-005 | 議事録 |
+| DOC-006 | 提案と検討のメモ |
+| DOC-007 | 作業の報告とまとめ |
+| DOC-008 | IssueとPR |
+| DOC-009 | リリースノートと変更履歴 |
+| DOC-010 | 論文 |
 
 For academic papers, also read `guides/paper.md` through.
 
@@ -76,7 +76,7 @@ When revising an existing document (「校正して」「書き直して」), co
 
 - Check Issue and PR bodies with `--body` added to `score.mjs`. The title goes in a separate field, so a body not starting with a level-1 heading is not flagged
 - Check academic papers with `--paper` added to `score.mjs`. This adds the paper-only rules (`PCK-`), such as figure and table captions and references
-- LaTeX manuscripts (`.tex`) can be passed as they are, without `--paper`. If chapters are in separate files, pass the main file and all the chapter files. `fix` is a suggestion for the extracted body text, so keep the math and commands when fixing
+- LaTeX manuscripts (`.tex`) need no `--paper`. Pass the main file and all the chapter files. `fix` applies to the extracted body text, so keep the math and commands
 - Exit codes: 0 means no violations, 1 violations, 2 bad arguments, 3 the tool could not run. On 2, fix the arguments
 - If `node` is missing or the exit code is 3, skip the check and say so in the report. Only in this case, read the 5 files in `rules/` (`notation.md`, `grammar.md`, `forbidden-words.md`, `markup.md`, `structure.md`) and check by eye. For academic papers, also read `paper.md`
 - For detailed usage, see `evaluators/README.md`
@@ -85,13 +85,13 @@ When revising an existing document (「校正して」「書き直して」), co
 
 Each violation carries the rule's severity (`severity`) and confidence (`confidence`).
 
-- Fix violations with `severity` 「誤り」 (error) first. Fix 「推奨」 (recommended) ones after
-- For violations with `confidence` 「中」 (medium), read the passage before fixing and confirm it really breaks the rule. If it does not, leave it and record it under 「残した指摘」 (findings left in place) in the report
+- Fix violations with `severity` 「誤り」 first. Fix 「推奨」 ones after
+- For violations with `confidence` 「中」, read the passage before fixing and confirm it really breaks the rule. If it does not, leave it and record it under 「残した指摘」 in the report
 - Do not fix places where a fix would change the meaning, such as proper nouns and quotations
 
 ## 5. Confirm the majority form
 
-Rules that unify notation within a document (NOT-044, NOT-045) unify to the more frequent form. When the more frequent form is under 70%, `message` says 「どちらにそろえるかを利用者に確かめる」 (ask the user which form to use).
+Rules that unify notation within a document (NOT-044, NOT-045) unify to the more frequent form. When the more frequent form is under 70%, `message` says 「どちらにそろえるかを利用者に確かめる」.
 
 - Do not fix this finding; ask the user which form to use. When asking, show the count of each form given in `message`
 - Unify to the form the user chooses, then check again
