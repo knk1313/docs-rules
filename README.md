@@ -73,7 +73,7 @@ Claude Codeのセッション内で実行します。
 
 ### 4. claude.aiへのアップロード
 
-[Releases](https://github.com/knk1313/docs-rules/releases)から`docs-rules-vX.Y.Z.zip`を取得し、claude.aiのスキルの設定でアップロードします。zipは、リリースを公開したときにGitHub Actionsが作ります。zipには`docs-rules-feedback`を入れていません。
+[Releases](https://github.com/knk1313/docs-rules/releases)から`docs-rules-vX.Y.Z.zip`を取得し、claude.aiのスキルの設定でアップロードします。zipは、版を上げた変更が`main`に入ったときにGitHub Actionsが作ります。zipには`docs-rules-feedback`を入れていません。
 
 ## 使い方
 
@@ -139,7 +139,7 @@ docs-rules/
 
 ## バージョン管理
 
-[Semantic Versioning 2.0.0](https://semver.org/lang/ja/)に従い、`vX.Y.Z`の形のgitタグで版を示します。タグはgitだけに置き、`plugin.json`にはバージョンを書きません。
+版は`.claude-plugin/plugin.json`の`version`で管理し、[Semantic Versioning 2.0.0](https://semver.org/lang/ja/)に従います。スキルを変えるPRで一緒に上げます。`main`に入ると、GitHub Actionsが同じ版のタグとReleaseを作ります。
 
 | 上げる桁 | 変更の内容 |
 | --- | --- |
