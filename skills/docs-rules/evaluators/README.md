@@ -27,7 +27,7 @@ node skills/docs-rules/evaluators/lookup.mjs <ID>...
 node skills/docs-rules/evaluators/lookup.mjs --violations <score.mjsの出力のJSONのパス>
 ```
 
-`diff.mjs`の使い方と出力は、ファイルの先頭のコメントと[SKILL.md](../SKILL.md)の「意味の差分を確かめる」を参照。`lookup.mjs`は、「### <ID>」で始まる見出しから、次の見出しの手前までを出す。見つからないIDがあると、終了コード1を返す。
+`diff.mjs`の使い方と出力は、ファイルの先頭のコメントと[references/meaning-diff.md](../references/meaning-diff.md)を参照。`lookup.mjs`は、「### <ID>」で始まる見出しから、次の見出しの手前までを出す。見つからないIDがあると、終了コード1を返す。
 
 - 前提：Node.js 22.12以上とnpm。検査で使うtextlintが22.12以上を、markdownlint-cli2が22以上を求める。`score.mjs`は標準モジュールだけで書いてあり、利用者に事前の`npm install`を求めない
 - 文書を二つ以上渡すと、ツールの起動を1回にまとめて検査し、文書ごとの結果を配列で返す
