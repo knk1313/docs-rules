@@ -1,6 +1,6 @@
 ---
 name: docs-rules
-description: 日本語のMarkdown文書をファイルとして書く・直すときに使う。README、手順書、報告、仕様、議事録、IssueやPRの本文などを書くとき、「文書にして」「書き直して」「校正して」「この説明文を直して」と依頼されたときに、表記・文体・Markdown記法のルールに沿って書き、機械の検査で確かめるための手順。チャットでの短い返答や、ファイルを作らない要約には使わない。
+description: 日本語のMarkdown文書をファイルとして書く・直すときに使う。README、手順書、報告、仕様、議事録、論文、IssueやPRの本文などを書くとき、「文書にして」「書き直して」「校正して」「この説明文を直して」と依頼されたときに、表記・文体・Markdown記法のルールに沿って書き、機械の検査で確かめるための手順。チャットでの短い返答や、ファイルを作らない要約には使わない。
 ---
 
 # docs-rules
@@ -55,6 +55,9 @@ node <スキルのディレクトリ>/evaluators/lookup.mjs DOC-002
 | DOC-007 | 作業の報告とまとめ (work reports and summaries) |
 | DOC-008 | IssueとPR (Issues and PRs) |
 | DOC-009 | リリースノートと変更履歴 (release notes and changelogs) |
+| DOC-010 | 論文 (academic papers) |
+
+For academic papers, also read `guides/paper.md` through.
 
 To check a key-point guideline in detail, pass its ID to the same command (example: `lookup.mjs WRT-005 WRT-018`).
 
@@ -72,8 +75,10 @@ When revising an existing document (「校正して」「書き直して」), co
 4. Check again after fixing. Repeat until no violations remain or the same violation remains twice in a row. Repeat at most 3 times. Read a section only when a violation with a new rule ID appears
 
 - Check Issue and PR bodies with `--body` added to `score.mjs`. The title goes in a separate field, so a body not starting with a level-1 heading is not flagged
+- Check academic papers with `--paper` added to `score.mjs`. This adds the paper-only rules (`PCK-`), such as figure and table captions and references
+- LaTeX manuscripts (`.tex`) can be passed as they are, without `--paper`. If chapters are in separate files, pass the main file and all the chapter files. `fix` is a suggestion for the extracted body text, so keep the math and commands when fixing
 - Exit codes: 0 means no violations, 1 violations, 2 bad arguments, 3 the tool could not run. On 2, fix the arguments
-- If `node` is missing or the exit code is 3, skip the check and say so in the report. Only in this case, read the 5 files in `rules/` (`notation.md`, `grammar.md`, `forbidden-words.md`, `markup.md`, `structure.md`) and check by eye
+- If `node` is missing or the exit code is 3, skip the check and say so in the report. Only in this case, read the 5 files in `rules/` (`notation.md`, `grammar.md`, `forbidden-words.md`, `markup.md`, `structure.md`) and check by eye. For academic papers, also read `paper.md`
 - For detailed usage, see `evaluators/README.md`
 
 ## 4. Fix according to severity and confidence
@@ -148,7 +153,7 @@ When you notice a flaw in a rule or check, add it to the report as an improvemen
 - 直せない違反 (unfixable violation): the same violation remained twice in a row
 - 手で直した箇所 (hand-fixed place): among the places the user fixed after your output, those caused by a missing rule
 
-When a `guides/` guideline did not fit or was insufficient, also make it a candidate with its guideline ID (`WRT-`, `DOC-`).
+When a `guides/` guideline did not fit or was insufficient, also make it a candidate with its guideline ID (`WRT-`, `DOC-`, `PAP-`).
 
 ```text
 改善点の候補：GRM-005（誤検出）「表示が崩れる不具合が見つかった」の二つの「が」を指摘したが、別々の述語に掛かる
