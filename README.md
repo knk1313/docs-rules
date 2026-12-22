@@ -31,7 +31,7 @@
 | `rules/forbidden-words.md` | 「〜することができる」は「〜できる」、「〜を行う」「〜を実施する」は「〜する」と書く。「まず最初に」のような重言を使わない。「いかがでしたでしょうか」のような定型の前置きと結びを使わない |
 | `rules/markup.md` | 見出しの階層、箇条書の記号、コードブロックの言語名、リンクの文言、表の形などのMarkdown記法。段落を太字のラベルとコロンで始めない |
 | `rules/structure.md` | 見出しを「〜について」で終えない。「次の3点」のように挙げた数と箇条書の項目の数を合わせる。日付と曜日を合わせる |
-| `rules/paper.md` | 論文だけのルール。図表にキャプションを付けて本文で参照する。4桁以上の数値をカンマで区切る。引用番号と参考文献を対応させる。`score.mjs`に`--paper`を付けたときだけ検査する |
+| `rules/paper.md` | 論文だけのルール。図表にキャプションを付けて本文で参照する。4桁以上の数値をカンマで区切る。引用と参考文献を対応させる。`score.mjs`に`--paper`を付けたときと、LaTeXの原稿だけで検査する |
 
 検査で誤検出や直せない違反に気付いたときは、改善点の候補として手元のファイルにためます。たまった候補は、`docs-rules-feedback`スキルでIssueにできます。
 
@@ -93,6 +93,13 @@ Claude Codeのセッション内で実行します。
 
 ```bash
 node skills/docs-rules/evaluators/score.mjs README.md
+```
+
+論文は、Markdownの原稿なら`--paper`を付け、LaTeXの原稿ならそのまま渡します。
+
+```bash
+node skills/docs-rules/evaluators/score.mjs --paper paper.md
+node skills/docs-rules/evaluators/score.mjs main.tex chapters/*.tex
 ```
 
 たまった改善点の候補は、次のように頼むとIssueの下書きになります。下書きを確かめて承認したものだけが、Issueとして出ます。

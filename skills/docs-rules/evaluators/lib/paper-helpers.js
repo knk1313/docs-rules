@@ -119,6 +119,27 @@ function expandNumbers(text) {
   return numbers;
 }
 
+/** 表のセルの、小数点以下の桁数を返す。「-」や空の欄は undefined、数値でないものは null を返す。 */
+function decimalsOf(text) {
+  if (/^(?:|-{1,3}|[–—−]|N\/A|なし)$/.test(text)) return undefined;
+  const m = text.match(/^[+\-−]?[0-9][0-9,]*(?:\.([0-9]+))?\s*%?(?:\s*±\s*[0-9.]+)?[*†‡]*$/);
+  return m ? (m[1]?.length ?? 0) : null;
+}
+
+const YEAR = /(?<![0-9])(?:1[89]|20)[0-9]{2}(?![0-9])/;
+const PAGES = /\bpp?\.\s*[0-9]|[0-9]\s*(?:ページ|頁)|[0-9]\s*[-–—〜～]+\s*[0-9]/;
+const NO_PAGES = /https?:|arxiv|doi|出版|書店|書房|press\b/i;
+
+/** 文字で書いた参考文献の項目に足りないもの（「出版年」「ページ」）を返す。ページのないことの多い文献では、ページを見ない。 */
+function missingInReference(text) {
+  // URLやarXivの番号の数字を、年と読み間違えない
+  const body = text.replace(/https?:\S+|arxiv:\s*\S+/gi, "");
+  const missing = [];
+  if (!YEAR.test(body)) missing.push("出版年");
+  if (!PAGES.test(body) && !NO_PAGES.test(text)) missing.push("ページ");
+  return missing;
+}
+
 /**
  * 表の列のうち、中身がすべて数値のものを { index, header, align, decimals } の配列で返す。
  * 「-」や空の欄は数えない。数値が2行に満たない列は、数値の列とみなさない。
@@ -129,21 +150,25 @@ function numericColumns(table) {
   header.children.forEach((cell, index) => {
     const decimals = [];
     for (const row of rows) {
-      const text = row.children[index] ? textOf(row.children[index]).trim() : "";
-      if (/^(?:|[-–—−]|N\/A|なし)$/.test(text)) continue;
-      const m = text.match(/^[+\-−]?[0-9][0-9,]*(?:\.([0-9]+))?\s*%?(?:\s*±\s*[0-9.]+)?[*†‡]*$/);
-      if (!m) return;
-      decimals.push(m[1]?.length ?? 0);
+      const value = decimalsOf(row.children[index] ? textOf(row.children[index]).trim() : "");
+      if (value === null) return;
+      if (value !== undefined) decimals.push(value);
     }
     if (decimals.length >= 2) columns.push({ index, header: cell, align: table.align?.[index] ?? null, decimals });
   });
   return columns;
 }
 
+// 手法を説明する章の見出し（PCK-010）
+const METHOD_HEADING = /^提案(?:手法|方法|モデル|システム)$/;
+
 module.exports = {
+  METHOD_HEADING,
   NUMBER,
   collectFloats,
   collectReferences,
+  decimalsOf,
+  missingInReference,
   expandNumbers,
   findSections,
   isFigure,

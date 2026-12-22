@@ -11,7 +11,7 @@
 | [notation.md](notation.md) | 表記（スペース、英数字、漢字と仮名、記号、見えない文字） | `NOT-` |
 | [markup.md](markup.md) | Markdown記法（見出し、箇条書、コードブロック、リンク、表など） | `MKD-` |
 | [structure.md](structure.md) | 構成（見出しの文言、数の予告と項目の数、日付と曜日） | `STR-` |
-| [paper.md](paper.md) | 論文だけのルール（図表、数値、参考文献、章の中身）。`score.mjs`に`--paper`を付けたときだけ検査する | `PCK-` |
+| [paper.md](paper.md) | 論文だけのルール（図表、数値、参考文献、章の中身）。`score.mjs`に`--paper`を付けたときと、LaTeXの原稿だけで検査する | `PCK-` |
 
 ## 1ルールの書き方
 
@@ -31,7 +31,7 @@
 
 - 見出しは`### <ID> <要約>`の形に固定する。`evaluators/score.mjs`はIDで違反を返す
 - 項目名の後のコロンは全角の「：」で書き、後ろにスペースを入れない
-- 論文だけのルールには、「出典」の次に「適用：論文」の行を足す。`score.mjs`は、この行のあるルールを`--paper`のときだけ使う
+- 論文だけのルールには、「出典」の次に「適用：論文」の行を足す。`score.mjs`は、この行のあるルールを、`--paper`のときとLaTeXの原稿だけで使う
 - 「重要度」と「確度」は、`score.mjs`が違反の`severity`と`confidence`にそのまま出す。値は次の表から選ぶ
 
 | 項目 | 値 | 意味 |
@@ -55,6 +55,7 @@
 - markdownlintのルール名はMD番号で書く（例：`MD004`）
 - prh辞書で判定するルールは`機械（textlint：prh）`と書く。辞書の項目にルールIDを書き、採点結果ではそのIDを返す
 - `evaluators/custom-rules/`に置いた自前のtextlintルールは、ルール名の前に`docs-rules/`を付ける。例は`機械（textlint：docs-rules/grm-001）`である
+- LaTeXのソースを直接見るルールは、`latex：pck-001`のように書く。検査は`evaluators/lib/latex.mjs`に書く
 - 判定手段が複数あるときは「、」で区切って並べる。ツールが違うときは、ツール名ごとに続けて並べる（例：`機械（markdownlint：MD034、textlint：docs-rules/mkd-010）`）
 
 ## 出典の書き方

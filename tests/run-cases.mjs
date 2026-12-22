@@ -12,6 +12,7 @@
 //
 // 情報文字列の末尾に「body」を付けた例（「markdown ok body」）は、IssueやPRの本文として score.mjs に --body を付けて検査する。
 // 「paper」を付けた例（「markdown ok paper」）は、論文として --paper を付けて検査する。
+// 「markdown」の代わりに「latex」と書いた例（「latex ng」）は、LaTeXの原稿（.tex）として検査する。
 //
 // 文書の中の「{{U+XXXX}}」は、その文字に置き換える。行末の空白や見えない文字を、ケースのファイルにそのまま書かないため。
 //
@@ -50,7 +51,7 @@ function loadRules() {
   return rules;
 }
 
-/** ケースのファイルから、{ id, kind, mode, text, source } の一覧を作る。mode は、情報文字列の末尾の語（"body"、"paper"、なければ ""）。 */
+/** ケースのファイルから、{ id, kind, mode, extension, text, source } の一覧を作る。mode は、情報文字列の末尾の語（"body"、"paper"、なければ ""）。 */
 function loadCases() {
   const cases = [];
   // README.md は書き方の説明で、例のコードブロックをケースとして読まないため除く
@@ -63,7 +64,7 @@ function loadCases() {
         id = heading[1];
         continue;
       }
-      const open = lines[i].match(/^(`{3,}|~{3,})markdown (ng|ok)(?: (body|paper))?\s*$/);
+      const open = lines[i].match(/^(`{3,}|~{3,})(markdown|latex) (ng|ok)(?: (body|paper))?\s*$/);
       if (!open) continue;
       const fence = open[1];
       const body = [];
@@ -75,7 +76,7 @@ function loadCases() {
         j += 1;
       }
       const text = `${body.join("\n")}\n`.replace(/\{\{U\+([0-9A-F]{4,6})\}\}/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)));
-      cases.push({ id, kind: open[2], mode: open[3] ?? "", text, source: `${name}:${i + 1}` });
+      cases.push({ id, kind: open[3], mode: open[4] ?? "", extension: open[2] === "latex" ? "tex" : "md", text, source: `${name}:${i + 1}` });
       i = j;
     }
   }
@@ -107,7 +108,7 @@ function main() {
   const dir = mkdtempSync(join(tmpdir(), "docs-rules-cases-"));
   try {
     const files = cases.map((c, i) => {
-      const file = join(dir, `${String(i).padStart(3, "0")}-${c.id}-${c.kind}.md`);
+      const file = join(dir, `${String(i).padStart(3, "0")}-${c.id}-${c.kind}.${c.extension}`);
       writeFileSync(file, c.text);
       return file;
     });

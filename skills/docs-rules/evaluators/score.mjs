@@ -9,6 +9,7 @@
 // --body は、IssueやPRの本文のように、題名を別の欄に書く文書として採点する。文書が見出し1で始まらなくても指摘しない（MKD-002 の MD041）。
 // --paper は、論文として採点する。「適用：論文」と書いたルール（rules/paper.md）を、ほかのルールに足して検査する。
 // どちらも、渡したすべての文書に効く。
+// 拡張子が .tex の文書は、LaTeXの原稿として読む。--paper がなくても論文として検査し、markdownlint は使わない（lib/latex.mjs）。
 // Node.js の標準モジュールだけで書き、利用者に npm install を求めない。
 //
 // 採点で使うパッケージは、初回の実行で package-lock.json の版のとおりに利用者のキャッシュへ入れる（npm ci）。
@@ -19,11 +20,13 @@
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, utimesSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { homedir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { checkLatex, loadProjects, toText } from "./lib/latex.mjs";
 
 const EVALUATORS_DIR = dirname(fileURLToPath(import.meta.url));
 const SKILL_DIR = resolve(EVALUATORS_DIR, "..");
@@ -169,7 +172,7 @@ function loadRules() {
       // 括弧の中は行末の「）」までを取る。ルール名に全角の括弧が入ることがあるため
       let tool = null;
       for (const item of splitNames(value.slice(open + 1, -1))) {
-        const m = item.match(/^(textlint|markdownlint)：(.+)$/);
+        const m = item.match(/^(textlint|markdownlint|latex)：(.+)$/);
         if (m) {
           tool = m[1];
         }
@@ -568,13 +571,52 @@ function isPaperFormat(violation, { references, captions }) {
   return captions.has(violation.line) && violation.checker === "textlint：ja-no-mixed-period";
 }
 
+/**
+ * LaTeXの原稿では使わないルールかを見る。Markdown記法のルールと、図表の番号のルールである。
+ * 図表の番号はLaTeXが付けるため、重複や飛びは起きない（PCK-003）。
+ */
+function isMarkdownOnly(rule) {
+  return rule.id.startsWith("MKD-") || rule.id === "PCK-003";
+}
+
+/** LaTeXの原稿から本文を取り出してファイルに書き、textlint に渡す文書を返す。 */
+function extractText(doc, file) {
+  const extracted = toText(doc.source);
+  writeFileSync(file, extracted.text);
+  return { file, source: extracted.text, lines: extracted.text.split("\n"), violations: [], ...extracted };
+}
+
+/**
+ * 取り出した本文への textlint の指摘を、元の原稿の行と桁に直す。
+ * LaTeXのソースを直接見て判定するルールと、LaTeXの原稿では使わないルールの指摘は外す。
+ */
+function restorePositions(extracted, ruleIndex) {
+  const format = { references: new Set(), captions: extracted.captions };
+  return extracted.violations
+    .filter((v) => {
+      const rule = ruleIndex.rules.get(v.rule_id);
+      if (rule && (isMarkdownOnly(rule) || rule.checkers.some((c) => c.startsWith("latex：")))) return false;
+      return !isPaperFormat(v, format);
+    })
+    .map((v) => ({ ...v, ...extracted.locate(v.line, v.column) }));
+}
+
+/** LaTeXのソースを直接見て検査し、結果を docs-rules の形にする。 */
+function runLatex(doc, project, ruleIndex) {
+  return checkLatex(doc.source, project).map((found) => {
+    const rule = ruleIndex.rules.get(found.rule_id);
+    const { rule_id, line, column, excerpt, message } = found;
+    return withGrade({ rule_id, line, column, excerpt, fix: rule.summary, message, judge: "機械", checker: `latex：${rule_id.toLowerCase()}` }, rule);
+  });
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help || args.files.length === 0 || args.error) {
     if (args.error) process.stderr.write(`${args.error}\n`);
     process.stderr.write("使い方: node score.mjs [--body] [--paper] <文書のパス>...\n");
     process.stderr.write("  --body  IssueやPRの本文として検査する。文書が見出し1で始まらなくても指摘しない\n");
-    process.stderr.write("  --paper 論文として検査する。論文だけのルール（rules/paper.md）を足す\n");
+    process.stderr.write("  --paper 論文として検査する。論文だけのルール（rules/paper.md）を足す。.texの原稿では、付けなくても足す\n");
     return args.help ? EXIT_OK : EXIT_USAGE;
   }
   // Node.js が古いと textlint を実行できないため、ツールを実行できなかったときと同じ終了コードで止める
@@ -601,36 +643,48 @@ async function main() {
       process.stderr.write(`文書を読めない: ${arg}（${e.code ?? e.message}）\n`);
       return EXIT_USAGE;
     }
-    docs.push({ arg, file, source, lines: source.split(/\r?\n/), violations: [] });
+    docs.push({ arg, file, tex: /\.tex$/i.test(file), source,lines: source.split(/\r?\n/), violations: [] });
   }
   const ruleIndex = loadRules();
+  const texDocs = docs.filter((doc) => doc.tex);
+  const markdownDocs = docs.filter((doc) => !doc.tex);
 
+  let workDir = null;
   try {
     const packagesDir = ensurePackages();
-    await runTextlint(docs, packagesDir, ruleIndex);
-    runMarkdownlint(docs, packagesDir, ruleIndex, { body: args.body });
+    if (texDocs.length > 0) workDir = mkdtempSync(join(tmpdir(), "docs-rules-latex-"));
+    const extracted = texDocs.map((doc, i) => extractText(doc, join(workDir, `${i}.md`)));
+    await runTextlint([...markdownDocs, ...extracted], packagesDir, ruleIndex);
+    runMarkdownlint(markdownDocs, packagesDir, ruleIndex, { body: args.body });
+    const projects = loadProjects(texDocs);
+    texDocs.forEach((doc, i) => {
+      doc.violations = [...restorePositions(extracted[i], ruleIndex), ...runLatex(doc, projects.get(doc), ruleIndex)];
+    });
+    for (const note of new Set([...projects.values()].flatMap((p) => p.notes))) process.stderr.write(`${note}\n`);
   } catch (e) {
     process.stderr.write(`${e.message}\n`);
     return EXIT_TOOL_FAILURE;
+  } finally {
+    if (workDir) rmSync(workDir, { recursive: true, force: true });
   }
-
-  // 機械判定のルールのうち、判定手段が「判定」欄に書いてあるものを、採点したルールとする
-  const checked = [];
-  const skipped = [];
-  for (const rule of ruleIndex.rules.values()) {
-    if (rule.judge !== "機械" || (rule.paperOnly && !args.paper)) continue;
-    if (rule.checkers.length === 0) {
-      skipped.push({ rule_id: rule.id, reason: "「判定」欄に判定手段が書いていない" });
-      continue;
-    }
-    checked.push(rule.id);
-  }
-  checked.sort();
 
   const results = docs.map((doc) => {
-    // textlint は custom-rules/ のルールをすべて動かすため、論文だけのルールの指摘は、ここで外す
-    const paper = args.paper ? paperLines(doc.source) : null;
-    const applied = doc.violations.filter((v) => (paper ? !isPaperFormat(v, paper) : !ruleIndex.rules.get(v.rule_id)?.paperOnly));
+    // 機械判定のルールのうち、判定手段が「判定」欄に書いてあるものを、採点したルールとする
+    const checked = [];
+    const skipped = [];
+    for (const rule of ruleIndex.rules.values()) {
+      if (rule.judge !== "機械" || (rule.paperOnly && !args.paper && !doc.tex)) continue;
+      if (rule.checkers.length === 0) {
+        skipped.push({ rule_id: rule.id, reason: "「判定」欄に判定手段が書いていない" });
+      } else if (doc.tex ? !isMarkdownOnly(rule) : rule.checkers.some((c) => !c.startsWith("latex："))) {
+        checked.push(rule.id);
+      }
+    }
+    checked.sort();
+
+    // textlint は custom-rules/ のルールをすべて動かすため、論文だけのルールの指摘は、ここで外す。LaTeXの原稿では、外す指摘をすでに外してある
+    const paper = args.paper && !doc.tex ? paperLines(doc.source) : null;
+    const applied = doc.violations.filter((v) => (paper ? !isPaperFormat(v, paper) : doc.tex || !ruleIndex.rules.get(v.rule_id)?.paperOnly));
     const violations = mergeDuplicates(applied);
     violations.sort((a, b) => (a.line ?? 0) - (b.line ?? 0));
     return {

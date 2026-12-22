@@ -13,6 +13,7 @@
 | [custom-rules/](custom-rules/) | 自前のtextlintルール |
 | [lib/rule-helpers.js](lib/rule-helpers.js) | 自前のtextlintルールが共通で使う部品 |
 | [lib/paper-helpers.js](lib/paper-helpers.js) | 論文だけのルールが共通で使う部品（図表とキャプションの組、参考文献の一覧など） |
+| [lib/latex.mjs](lib/latex.mjs) | LaTeXの原稿から本文を取り出す処理と、図表、参照、引用、文献の検査 |
 | [docs-rules.markdownlint-cli2.jsonc](docs-rules.markdownlint-cli2.jsonc) | markdownlintの設定 |
 
 設定ファイルの名前は「.」で始めない。スキルをzipでアップロードする経路などで「.」で始まるファイルが落ちるため。`score.mjs`は`--config`で設定ファイルのパスを渡す。
@@ -32,6 +33,7 @@ node skills/docs-rules/evaluators/lookup.mjs --violations <score.mjsの出力の
 - 文書を二つ以上渡すと、ツールの起動を1回にまとめて検査し、文書ごとの結果を配列で返す
 - `--body`を付けると、IssueやPRの本文として検査する。題名は別の欄にあるため、文書が見出し1で始まらなくても指摘しない（MKD-002のMD041）。渡したすべての文書に効く
 - `--paper`を付けると、論文として検査する。ほかのルールに、論文だけのルール（[rules/paper.md](../rules/paper.md)）を足す。参考文献の節では表記と文体の指摘（`NOT-`、`GRM-`、`FW-`）を外し、図表のキャプションには句点を求めない。渡したすべての文書に効く
+- 拡張子が`.tex`の文書は、LaTeXの原稿として検査する。扱いは「[LaTeX](#latex)」に書く
 
 ### パッケージの入れ方
 
@@ -89,7 +91,7 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
 | `violations[].fix` | 直し方。ツールが修正候補を返したときは`「A」→「B」`の形、返さないときはルールの見出しの要約 |
 | `violations[].message` | 判定手段のメッセージ。多数派にそろえるルール（NOT-044、NOT-045）は、形ごとの数と多い方の割合をここに書く |
 | `violations[].judge` | 判定の方法。機械で判定したルールだけを検査するため、常に「機械」 |
-| `violations[].checker` | 判定手段（`textlint：<ルール名>`、`markdownlint：MD0xx`） |
+| `violations[].checker` | 判定手段（`textlint：<ルール名>`、`markdownlint：MD0xx`、`latex：pck-0xx`） |
 | `violations[].severity` | ルールの重要度（「誤り」か「推奨」）。対応するルールがない指摘は`null` |
 | `violations[].confidence` | ルールの確度（「高」か「中」）。「中」は、文脈によっては違反でない箇所も指摘する。対応するルールがない指摘は`null` |
 
@@ -143,6 +145,15 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
 | [docs-rules/pck-008](custom-rules/pck-008.js) | PCK-008 | 引用番号と参考文献の一覧の食い違い |
 | [docs-rules/pck-009](custom-rules/pck-009.js) | PCK-009 | 出版年かページのない参考文献 |
 | [docs-rules/pck-010](custom-rules/pck-010.js) | PCK-010 | 図のない「提案手法」の章 |
+
+## LaTeX
+
+LaTeXの原稿は、`--paper`がなくても論文として検査する。Markdown記法のルール（`MKD-`）と、図表の番号のルール（PCK-003）は使わない。
+
+- 本文は、コマンドを除いて取り出し、textlintで検査する。数式、引用、参照は「`` `…` ``」に置き換え、行と桁は元の原稿の位置に直す。脚注は別の段落に分ける
+- 図表、参照、引用、文献は、LaTeXのソースとbibファイルから直接検査する
+- 参照と引用は、`\input`と`\include`で読み込むファイルも含めて突き合わせる。指摘を出すのは、渡したファイルだけである。章のファイルだけを渡したときは、ほかの章にあるかもしれないため、参照を突き合わせない
+- LaTeXは実行せず、マクロも展開しない。図表や引用を自前のマクロで書いた箇所は見分けられない
 
 ## markdownlint
 
