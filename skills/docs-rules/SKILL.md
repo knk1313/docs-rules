@@ -5,112 +5,114 @@ description: 日本語のMarkdown文書をファイルとして書く・直す�
 
 # docs-rules
 
-日本語の文書を、共通のルールに沿って書き、機械の検査で確かめるためのスキル。機械で検査するルールは`rules/`に、書き手が判断して守る指針は`guides/`に置く。このファイルには、書く前の要点と点検の手順を書く。ルールと指針の全文は通して読まず、要る節だけを読む。
+Write Japanese documents to shared rules and verify them by machine. Machine-checked rules are in `rules/`; judgment-based guidelines are in `guides/`. This file holds the pre-writing key points and the checking procedure. Do not read the rules and guidelines through; read only the sections you need.
 
-`<スキルのディレクトリ>`は、このSKILL.mdがあるディレクトリの絶対パスである。Claude Codeでは、スキルを読み込んだときに「Base directory for this skill」として示される。
+Write the documents, the report, and your replies in Japanese.
 
-## 1. 書く前の要点を押さえる
+`<スキルのディレクトリ>` (skill directory) is the absolute path of the directory containing this SKILL.md. Claude Code shows it as "Base directory for this skill" when it loads the skill.
 
-`rules/`と`guides/`は、書く前に読まない。`rules/`のルールは、書いた後に「3. 検査して直す」で機械が検査し、違反したルールの節だけを読む。書く前は、次の要点だけを守る。
+## 1. Learn the key points before writing (書く前の要点を押さえる)
 
-機械では見分けにくく、生成された文章に出やすい型を避ける。
+Do not read `rules/` or `guides/` before writing. After writing, the machine checks the `rules/` rules in "3. Check and fix", and you read only the sections of the violated rules. Before writing, follow only these key points.
 
-- 結論を先に書き、「本稿では」のような前置きで始めない。最後に本文の要約を繰り返さない（WRT-003、WRT-007）
-- 一文に論点を一つだけ書く（WRT-008）
-- 節の分量と組み立てを中身に合わせて変え、同じ型を3回続けない（WRT-005）
-- 因果や経緯は地の文で書き、独立した項目だけを箇条書にする（WRT-006）
-- 誰も言っていないことを「AではなくB」の形で打ち消さない。調子を整えるためだけに3つ並べない（WRT-018、WRT-019）
-- 決まり文句、誇張、「温度感」のように中身の決まらない語を使わず、何がどう変わるかを書く（WRT-015、WRT-016）
-- 道具を主語にして「寄り添う」「支える」と書かない。比喩の動詞で済ませない（WRT-020）
-- 確かめた事実は言い切り、推定と未確認は書き分ける（WRT-017）
-- 専門用語と略語は、初めて出すところで説明する（WRT-013）
-- 既にある文書を直すときは、元にない内容を足さず、確信の度合いを変えない（WRT-002）
+Avoid patterns common in generated text that machines detect poorly.
 
-検査でよく出る違反も、先に避けておく。後で直す回数が減る。
+- Put the conclusion first. Do not open with a preamble such as 「本稿では」. Do not repeat a summary of the body at the end (WRT-003, WRT-007)
+- Make one point per sentence (WRT-008)
+- Vary the length and structure of sections to fit the content, and do not repeat the same pattern 3 times in a row (WRT-005)
+- Write cause and history as prose; use bullets only for independent items (WRT-006)
+- Do not negate something nobody said, in the form 「AではなくB」 (not A but B). Do not list 3 items just for rhythm (WRT-018, WRT-019)
+- Do not use stock phrases, exaggeration, or words with no fixed meaning such as 「温度感」; write what changes and how (WRT-015, WRT-016)
+- Do not make a tool the subject and write 「寄り添う」 or 「支える」. Do not get by with metaphorical verbs (WRT-020)
+- State verified facts flatly, and mark guesses and unverified points as such (WRT-017)
+- Explain technical terms and abbreviations at first use (WRT-013)
+- When revising an existing document, do not add content absent from the original or change the degree of certainty (WRT-002)
 
-- 常体と敬体を混ぜない（GRM-001）
-- 一文を100字以内にし、読点は3つまでにする（GRM-022、GRM-023）
-- 同じ助詞を一文の中で続けず、「の」で名詞を3つ以上つながない（GRM-005）
-- 全角と半角の間にスペースを入れない。句読点は「。」「、」を使う（NOT-022、NOT-002）
-- 漢字を7字以上続けない（NOT-040）
-- 「〜できる」で済む所を長く言わず、動作の名詞に「〜を行う」を付けない（FW-001、FW-002）
-- 段落を、太字のラベルとコロンで始めない（MKD-015）
+Also avoid the violations the checks often report. This reduces later fixes.
 
-読み手と目的から文書の役割を決め、該当する指針の節だけを読む（WRT-001）。短い文書や、数行だけの直しでは読まない。
+- Do not mix 常体 and 敬体 (plain and polite style) (GRM-001)
+- Keep each sentence within 100 characters, with at most 3 読点 (「、」) (GRM-022, GRM-023)
+- Do not repeat the same particle within a sentence, and do not chain 3 or more nouns with 「の」 (GRM-005)
+- Do not put a space between full-width and half-width characters. Use 「。」 and 「、」 for punctuation (NOT-022, NOT-002)
+- Do not run 7 or more kanji together (NOT-040)
+- Do not write a long form where 「〜できる」 is enough, and do not attach 「〜を行う」 to action nouns (FW-001, FW-002)
+- Do not start a paragraph with a bold label and a colon (MKD-015)
+
+Decide the document's role from its reader and purpose, and read only that guideline section (WRT-001). Skip this for short documents and fixes of a few lines.
 
 ```bash
 node <スキルのディレクトリ>/evaluators/lookup.mjs DOC-002
 ```
 
-| ID | 文書の役割 |
+| ID | Document role (文書の役割) |
 | --- | --- |
 | DOC-001 | README |
-| DOC-002 | 手順書とガイド |
-| DOC-003 | 仕様と設計の文書 |
-| DOC-004 | 調査と分析の報告 |
-| DOC-005 | 議事録 |
-| DOC-006 | 提案と検討のメモ |
-| DOC-007 | 作業の報告とまとめ |
-| DOC-008 | IssueとPR |
-| DOC-009 | リリースノートと変更履歴 |
-| DOC-010 | 論文 |
+| DOC-002 | 手順書とガイド (procedures and guides) |
+| DOC-003 | 仕様と設計の文書 (specs and design documents) |
+| DOC-004 | 調査と分析の報告 (research and analysis reports) |
+| DOC-005 | 議事録 (meeting minutes) |
+| DOC-006 | 提案と検討のメモ (proposal and consideration memos) |
+| DOC-007 | 作業の報告とまとめ (work reports and summaries) |
+| DOC-008 | IssueとPR (Issues and PRs) |
+| DOC-009 | リリースノートと変更履歴 (release notes and changelogs) |
+| DOC-010 | 論文 (academic papers) |
 
-論文では、`guides/paper.md`も通して読む。
+For academic papers, also read `guides/paper.md` through.
 
-要点の指針を詳しく確かめたいときも、同じコマンドにIDを渡す（例：`lookup.mjs WRT-005 WRT-018`）。
+To check a key-point guideline in detail, pass its ID to the same command (example: `lookup.mjs WRT-005 WRT-018`).
 
-## 2. 書く
+## 2. Write
 
-要点と、読んだ役割の節に沿って書く。文書はファイルに保存する。
+Write according to the key points and the role section you read. Save the document to a file.
 
-既にある文書を直すとき（「校正して」「書き直して」）は、直す前に元の文書を別のファイルに写しておく。写したファイルは、後の「6. 意味の差分を確かめる」で使う。
+When revising an existing document (「校正して」「書き直して」), copy the original to another file before editing. Use the copy later in "6. Check for differences in meaning".
 
-## 3. 検査して直す
+## 3. Check and fix
 
-1. `node <スキルのディレクトリ>/evaluators/score.mjs <文書のパス> > <JSONのパス>`を実行し、出力をファイルに保存する。JSONのパスは、文書とは別の作業用の場所にする
-2. 違反があれば、`node <スキルのディレクトリ>/evaluators/lookup.mjs --violations <JSONのパス>`で、違反したルールの節だけを読む
-3. 出力のJSONの`violations`を直す。各違反の`rule_id`、`line`、`excerpt`で箇所を探し、読んだ節と`fix`に沿って直す。`rule_id`が`null`の違反は、ツールのメッセージ（`message`）に従う
-4. 直した後、もう一度検査する。違反がなくなるか、同じ違反が2回続けて残るまで繰り返す。繰り返しは3回までにする。新しいルールIDの違反が出たときだけ、そのIDの節を読む
+1. Run `node <スキルのディレクトリ>/evaluators/score.mjs <文書のパス> > <JSONのパス>` and save the output to a file. Put the JSON path in a working location separate from the document
+2. If there are violations, read only the violated rule sections with `node <スキルのディレクトリ>/evaluators/lookup.mjs --violations <JSONのパス>`
+3. Fix the `violations` in the output JSON. Locate each one by its `rule_id`, `line`, and `excerpt`, and fix it following the section you read and its `fix`. For violations whose `rule_id` is `null`, follow the tool message (`message`)
+4. Check again after fixing. Repeat until no violations remain or the same violation remains twice in a row. Repeat at most 3 times. Read a section only when a violation with a new rule ID appears
 
-- IssueやPRの本文は、`score.mjs`に`--body`を付けて検査する。題名は別の欄に書くため、本文が見出し1で始まらなくても指摘しない
-- 論文は、`score.mjs`に`--paper`を付けて検査する。図表のキャプション、参考文献など、論文だけのルール（`PCK-`）が加わる
-- LaTeXの原稿（`.tex`）もそのまま渡せる。`--paper`は要らない。章を別のファイルに分けた原稿は、本体と章のファイルをすべて渡す。`fix`は本文を取り出した文字列に対する候補なので、数式やコマンドを残して直す
-- 終了コードは、0が違反なし、1が違反あり、2が引数の誤り、3がツールを実行できなかったことを示す。2なら引数を直す
-- `node`がない、または終了コードが3の場合は、検査を飛ばし、そのことを報告に書く。このときだけ、`rules/`の5つのファイル（`notation.md`、`grammar.md`、`forbidden-words.md`、`markup.md`、`structure.md`）を読み、目で確かめる。論文では`paper.md`も読む
-- 詳しい使い方は`evaluators/README.md`を参照
+- Check Issue and PR bodies with `--body` added to `score.mjs`. The title goes in a separate field, so a body not starting with a level-1 heading is not flagged
+- Check academic papers with `--paper` added to `score.mjs`. This adds the paper-only rules (`PCK-`), such as figure and table captions and references
+- LaTeX manuscripts (`.tex`) can be passed as they are, without `--paper`. If chapters are in separate files, pass the main file and all the chapter files. `fix` is a suggestion for the extracted body text, so keep the math and commands when fixing
+- Exit codes: 0 means no violations, 1 violations, 2 bad arguments, 3 the tool could not run. On 2, fix the arguments
+- If `node` is missing or the exit code is 3, skip the check and say so in the report. Only in this case, read the 5 files in `rules/` (`notation.md`, `grammar.md`, `forbidden-words.md`, `markup.md`, `structure.md`) and check by eye. For academic papers, also read `paper.md`
+- For detailed usage, see `evaluators/README.md`
 
-## 4. 重要度と確度を見て直す
+## 4. Fix according to severity and confidence
 
-各違反には、ルールの重要度（`severity`）と確度（`confidence`）が付いている。
+Each violation carries the rule's severity (`severity`) and confidence (`confidence`).
 
-- `severity`が「誤り」の違反から直す。「推奨」の違反は、その後に直す
-- `confidence`が「中」の違反は、直す前に該当箇所を読み、本当にルールの違反かを確かめる。違反でなければ直さず、報告の「残した指摘」に書く
-- 固有名詞や引用のように、直すと意味が変わる箇所は直さない
+- Fix violations with `severity` 「誤り」 (error) first. Fix 「推奨」 (recommended) ones after
+- For violations with `confidence` 「中」 (medium), read the passage before fixing and confirm it really breaks the rule. If it does not, leave it and record it under 「残した指摘」 (findings left in place) in the report
+- Do not fix places where a fix would change the meaning, such as proper nouns and quotations
 
-## 5. 多数派を確かめる
+## 5. Confirm the majority form
 
-文書の中で表記をそろえるルール（NOT-044、NOT-045）は、多い方の形にそろえる。多い方の形が7割に満たないときは、`message`に「どちらにそろえるかを利用者に確かめる」と出る。
+Rules that unify notation within a document (NOT-044, NOT-045) unify to the more frequent form. When the more frequent form is under 70%, `message` says 「どちらにそろえるかを利用者に確かめる」 (ask the user which form to use).
 
-- この指摘は直さずに、どちらの形にそろえるかを利用者に聞く。聞くときは、`message`にある形ごとの数を示す
-- 利用者が決めた形にそろえてから、もう一度検査する
-- 利用者に聞けない場面（返答を待てない作業の途中など）では、直さずに報告の「残した指摘」に書く
+- Do not fix this finding; ask the user which form to use. When asking, show the count of each form given in `message`
+- Unify to the form the user chooses, then check again
+- When you cannot ask (for example mid-task where you cannot wait for a reply), leave it unfixed and record it under 「残した指摘」 in the report
 
-## 6. 意味の差分を確かめる
+## 6. Check for differences in meaning (意味の差分を確かめる)
 
-既にある文書を直したときは、直す前と後で意味が変わっていないかを確かめる。新しく書いた文書では行わない。
+After revising an existing document, confirm that the meaning did not change. Skip this for newly written documents.
 
-1. `node <スキルのディレクトリ>/evaluators/diff.mjs <直す前の文書> <直した後の文書>`を実行する
-2. 出力の`changes`の各語について、直す前の文書の`lines_before`の行と、直した後の文書の`lines_after`の行を見比べる。見比べる種類は、数値、日付と時刻、否定、確度（「必ず」「おそらく」など）、英字・コード・URLの5つである
-3. 依頼にない意味の変化（数値が変わった、否定が消えた、「おそらく」が消えて言い切りになったなど）は、直す前の形に戻す。依頼のとおりの変化なら、そのままにする
+1. Run `node <スキルのディレクトリ>/evaluators/diff.mjs <直す前の文書> <直した後の文書>` (original, revised)
+2. For each word in the output `changes`, compare the `lines_before` lines of the original with the `lines_after` lines of the revision. The 5 kinds compared are numbers, dates and times, negations, certainty (「必ず」「おそらく」 and so on), and alphabetic text, code, and URLs
+3. Restore the original form for changes in meaning that were not requested (a number changed, a negation disappeared, 「おそらく」 disappeared and the statement became definite, and so on). Keep changes that were requested
 
-- 終了コードは、0が変わった語なし、1が変わった語あり、2が引数の誤りを示す
-- 表記のルールで変わる形（全角の数字と半角の数字、「しません」と「しない」など）は、同じ語として数えるため出ない
+- Exit codes: 0 means no changed words, 1 changed words, 2 bad arguments
+- Forms changed by notation rules (full-width and half-width digits, 「しません」 and 「しない」, and so on) count as the same word, so they do not appear
 
-## 7. 文脈のない読み手に読ませる
+## 7. Have a reader without context read it (文脈のない読み手に読ませる)
 
-他の人が読む文書（README、手順書、報告、仕様）を新しく書いたとき、または大きく書き直したときは、書いた経緯を知らない読み手に読ませる。短い返答や、数行だけの直しでは行わない。
+When you newly wrote or substantially rewrote a document others will read (README, procedure, report, spec), have a reader who does not know how it was written read it. Skip this for short replies and fixes of a few lines.
 
-1. サブエージェントを起動する。会話の経緯や依頼の内容は渡さず、文書のパスと次の依頼文だけを渡す
+1. Start a subagent. Do not pass the conversation history or the request; pass only the document path and the following request text
 
    ```text
    次の文書を、初めて読む読み手として読んでください。書き手の意図は知らないものとします。
@@ -122,14 +124,14 @@ node <スキルのディレクトリ>/evaluators/lookup.mjs DOC-002
    文書：<文書の絶対パス>
    ```
 
-2. 挙がった箇所を読み、文書の側に足りないものがあれば直す。読み手の誤解で、文書を直す必要がないものは直さない
-3. 直したら、3の検査をもう一度行う
+2. Read the listed places and fix whatever the document lacks. Do not change places that are only the reader's misreading and need no fix
+3. After fixing, run the check in 3 again
 
-- サブエージェントを起動できない環境（claude.aiなど）では行わず、報告にそのことを書く
+- In environments that cannot start a subagent (such as claude.ai), skip this and say so in the report
 
-## 8. 報告する
+## 8. Report
 
-検査の結果を、文書とは別の返答で利用者に示す。
+Give the user the check results in a reply separate from the document.
 
 ```text
 検査の結果：直した違反5件（NOT-022、FW-001ほか）、残った違反1件
@@ -139,26 +141,26 @@ node <スキルのディレクトリ>/evaluators/lookup.mjs DOC-002
 文脈のない読み手：用語「prh」の説明がないと指摘され、初出に説明を足した
 ```
 
-- 最初から違反がなかったときは、「検査の結果：違反なし」の1行にする
-- 検査を飛ばしたときは、1行目にそのことを書き添える
-- 6と7を行わなかったときは、その行を書かない。環境のせいで行えなかったときは、そのことを書く
+- If there were no violations from the start, write the single line 「検査の結果：違反なし」
+- If you skipped the check, note that on the first line
+- If you did not do 6 or 7, omit that line. If the environment prevented it, say so
 
-## 9. 改善点の候補を残す
+## 9. Record improvement candidates (改善点の候補を残す)
 
-ルールや検査の不備に気付いたら、改善点の候補として報告に足す。候補がなければ何も書かない。候補にする場面は次の三つ。
+When you notice a flaw in a rule or check, add it to the report as an improvement candidate. If there are none, write nothing. A candidate arises in these three cases.
 
-- 誤検出：検査が、ルールに照らして違反でない箇所を指摘した
-- 直せない違反：同じ違反が2回続けて残った
-- 手で直した箇所：出力の後に利用者が直した箇所のうち、ルールが足りないために起きたもの
+- 誤検出 (false positive): the check flagged a place that does not break the rule
+- 直せない違反 (unfixable violation): the same violation remained twice in a row
+- 手で直した箇所 (hand-fixed place): among the places the user fixed after your output, those caused by a missing rule
 
-`guides/`の指針が合わなかった、または足りなかったときも、指針のID（`WRT-`、`DOC-`、`PAP-`）を付けて候補にする。
+When a `guides/` guideline did not fit or was insufficient, also make it a candidate with its guideline ID (`WRT-`, `DOC-`, `PAP-`).
 
 ```text
 改善点の候補：GRM-005（誤検出）「表示が崩れる不具合が見つかった」の二つの「が」を指摘したが、別々の述語に掛かる
 ```
 
-報告に書いた後、`<スキルのディレクトリ>/../docs-rules-feedback/scripts/feedback.mjs`があれば、候補を1件ずつ保存する。
+After writing the report, if `<スキルのディレクトリ>/../docs-rules-feedback/scripts/feedback.mjs` exists, save the candidates one at a time.
 
-- コマンド：`node <そのパス> add '<JSON>'`。JSONに「'」が入るときは、引数ではなく標準入力で渡す
-- JSONの項目：`rule_id`、`scene`（場面の名前）、`reason`、`excerpt`（該当箇所。20字まで）
-- ファイルがない場合（claude.aiなど）は保存しない。保存した候補は、`docs-rules-feedback`スキルでIssueにできる
+- Command: `node <そのパス> add '<JSON>'` (`<そのパス>` is that script's path). If the JSON contains 「'」, pass it on standard input instead of as an argument
+- JSON fields: `rule_id`, `scene` (the case name), `reason`, `excerpt` (the passage, up to 20 characters)
+- If the file does not exist (such as on claude.ai), do not save. Saved candidates can be turned into Issues with the `docs-rules-feedback` skill

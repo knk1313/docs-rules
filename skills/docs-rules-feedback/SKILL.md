@@ -5,48 +5,50 @@ description: docs-rulesスキルの改善点を、GitHubのIssueにするとき�
 
 # docs-rules-feedback
 
-docs-rulesスキルを使ったセッションでためた改善点の候補を、Issueの下書きにして出すためのスキル。候補は、docs-rulesのSKILL.mdの「改善点の候補」の手順で、利用者の手元のファイルにたまる。このスキルは文書を書かない。
+Turn the improvement candidates collected in sessions that used the docs-rules skill into Issue drafts and file them. Candidates accumulate in a file on the user's machine through the 「改善点の候補」 (improvement candidates) procedure in the docs-rules SKILL.md. This skill does not write documents.
 
-## 1. 候補を読む
+Write the Issue drafts and your replies in Japanese.
 
-`node <このスキルのディレクトリ>/scripts/feedback.mjs list`を実行し、ためた候補を読む。`<このスキルのディレクトリ>`は、このSKILL.mdがあるディレクトリの絶対パスである。
+## 1. Read the candidates
 
-- 候補が0件なら、その旨を利用者に伝えて終える
-- `node`がない場合は、候補を読めないことを伝えて終える
-- 利用者がセッションの中で候補を直接示した場合は、その候補も加える
+Run `node <このスキルのディレクトリ>/scripts/feedback.mjs list` and read the collected candidates. `<このスキルのディレクトリ>` (this skill's directory) is the absolute path of the directory containing this SKILL.md.
 
-## 2. 出す先を決める
+- If there are 0 candidates, tell the user and stop
+- If `node` is missing, say that the candidates cannot be read and stop
+- If the user gave candidates directly in the session, add those too
 
-- 既定は`knk1313/docs-rules`にする
-- 利用者が別のリポジトリ（自分の組織のフォークなど）を指定した場合は、そちらにする
+## 2. Decide the destination
 
-## 3. 候補をまとめる
+- The default is `knk1313/docs-rules`
+- If the user names another repository (such as their organization's fork), use that
 
-候補を`rule_id`と`scene`の組でまとめ、組ごとにIssueを1件にする。`rule_id`がない候補（ルールが足りないために手で直した箇所など）は、`scene`ごとにまとめる。
+## 3. Group the candidates
 
-- `gh issue list --repo <出す先> --state all --search "<rule_id>"`で、openとclosedの両方から同じ問題のIssueを探す
-- 同じ問題のIssueがあれば、新しく立てず、そのIssueへのコメントの下書きにする
+Group candidates by the pair of `rule_id` and `scene`, one Issue per group. Group candidates without a `rule_id` (such as places fixed by hand because a rule was missing) by `scene`.
 
-## 4. 下書きを作る
+- Search both open and closed Issues for the same problem with `gh issue list --repo <出す先> --state all --search "<rule_id>"` (`<出す先>` is the destination)
+- If an Issue for the same problem exists, do not open a new one; draft a comment on that Issue
 
-出す先の`.github/ISSUE_TEMPLATE/`のテンプレートの見出しのとおりに、全項目を埋める。テンプレートは場面で選ぶ。
+## 4. Draft
 
-| 場面 | テンプレート | タイトルのprefix |
+Fill every field following the headings of the templates in the destination's `.github/ISSUE_TEMPLATE/`. Choose the template by case.
+
+| Case (場面) | Template | Title prefix |
 | --- | --- | --- |
 | 誤検出、直せない違反 | `バグ修正.md` | `fix:` |
 | 手で直した箇所 | `機能追加.md` | `feat:` |
 
-- 「誰が書いたか」：AIエージェントが書いたことと、自分のモデル、ハーネスとその版を書く
-- 「人が書く要約」：依頼した人の指示を、そのままの言葉で書く
-- 「発生環境」：docs-rulesの版、インストール方法、ハーネス、モデル、OSを、分かる範囲で書く。分からない項目は「不明」と書く
-- 候補の`recorded_at`、`reason`を、該当する見出しに書く
-- `excerpt`（利用者の文書の抜粋）は、既定では載せない。載せると再現しやすいことを伝え、利用者が承認した候補だけ載せる
+- 「誰が書いたか」 (who wrote it): write that an AI agent wrote it, plus your model, harness, and its version
+- 「人が書く要約」 (human-written summary): write the requester's instruction in their own words
+- 「発生環境」 (environment): write the docs-rules version, installation method, harness, model, and OS as far as known. Write 「不明」 for unknown items
+- Put the candidate's `recorded_at` and `reason` under the matching headings
+- Do not include `excerpt` (a quote from the user's document) by default. Tell the user that including it makes reproduction easier, and include it only for candidates the user approves
 
-## 5. 承認を得てから出す
+## 5. Get approval, then file
 
-1. 下書きをすべて利用者に見せ、出してよいかを確かめる。承認されなかった下書きは出さない
-2. 承認された下書きを、`gh issue create --repo <出す先> --title <タイトル> --body-file <下書きのファイル>`で出す。コメントの下書きは`gh issue comment`で出す
-3. 出したIssueかコメントのURLを、利用者に伝える
-4. 出した候補を`node <このスキルのディレクトリ>/scripts/feedback.mjs remove <id> ...`で消す。出さなかった候補は残す
+1. Show the user every draft and ask whether to file it. Do not file drafts that were not approved
+2. File approved drafts with `gh issue create --repo <出す先> --title <タイトル> --body-file <下書きのファイル>`. Post comment drafts with `gh issue comment`
+3. Give the user the URL of each filed Issue or comment
+4. Delete the filed candidates with `node <このスキルのディレクトリ>/scripts/feedback.mjs remove <id> ...`. Keep the candidates you did not file
 
-`gh`がない場合や、`gh`の認証が済んでいない場合は、下書きのMarkdownを返して終える。候補は消さない。
+If `gh` is missing or not authenticated, return the draft Markdown and stop. Do not delete the candidates.
