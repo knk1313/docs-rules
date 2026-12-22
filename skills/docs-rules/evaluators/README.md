@@ -34,6 +34,7 @@ node skills/docs-rules/evaluators/lookup.mjs --violations <score.mjsの出力の
 - `--body`を付けると、IssueやPRの本文として検査する。題名は別の欄にあるため、文書が見出し1で始まらなくても指摘しない（MKD-002のMD041）。渡したすべての文書に効く
 - `--paper`を付けると、論文として検査する。ほかのルールに、論文だけのルール（[rules/paper.md](../rules/paper.md)）を足す。参考文献の節では表記と文体の指摘（`NOT-`、`GRM-`、`FW-`）を外し、図表のキャプションには句点を求めない。渡したすべての文書に効く
 - 拡張子が`.tex`の文書は、LaTeXの原稿として検査する。扱いは「[LaTeX](#latex)」に書く
+- 拡張子が`.txt`（大文字も同じ）の文書は、Markdown記法のルール（`MKD-`）を検査しない
 
 ### パッケージの入れ方
 
@@ -130,7 +131,7 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
 | [docs-rules/not-038](custom-rules/not-038.js) | NOT-038 | 本文の「—」「―」「─」「━」 |
 | [docs-rules/not-039](custom-rules/not-039.js) | NOT-039 | 見出しの外の絵文字。「©」「®」「™」「ℹ」「‼」「⁉」と矢印は除く |
 | [docs-rules/not-041](custom-rules/not-041.js) | NOT-041 | 同じ片仮名の語の、語末の「ー」のある形とない形。ない形に「ー」を足す候補を返す |
-| [docs-rules/not-044](custom-rules/not-044.js) | NOT-044 | 和文の中の丸括弧とコロンの、全角と半角のうち少ない方。中が1字の括弧（「(イ)」）は数えない |
+| [docs-rules/not-044](custom-rules/not-044.js) | NOT-044 | 和文の中の丸括弧とコロンの、全角と半角のうち少ない方。中が1字の括弧（「(イ)」）と引用の中は数えない |
 | [docs-rules/not-045](custom-rules/not-045.js) | NOT-045 | 「〜」と「～」のうち少ない方 |
 | [docs-rules/str-001](custom-rules/str-001.js) | STR-001 | 「〜について」「〜に関して」で終わる見出し |
 | [docs-rules/str-002](custom-rules/str-002.js) | STR-002 | 「次のN点」の数と、直後の箇条書にある項目の数の食い違い |
@@ -138,7 +139,7 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
 | [docs-rules/pck-001](custom-rules/pck-001.js) | PCK-001 | 図表のキャプションの有無と、図のキャプションの位置 |
 | [docs-rules/pck-002](custom-rules/pck-002.js) | PCK-002 | 本文で参照していない図表と、参照先のない図表番号 |
 | [docs-rules/pck-003](custom-rules/pck-003.js) | PCK-003 | 図表番号の重複、飛び、逆順 |
-| [docs-rules/pck-004](custom-rules/pck-004.js) | PCK-004 | カンマのない4桁以上の数値。カンマを入れた形を候補として返す |
+| [docs-rules/pck-004](custom-rules/pck-004.js) | PCK-004 | 引用の外の、カンマのない4桁以上の数値。カンマを入れた形を候補として返す |
 | [docs-rules/pck-005](custom-rules/pck-005.js) | PCK-005 | 右寄せでない数値の列 |
 | [docs-rules/pck-006](custom-rules/pck-006.js) | PCK-006 | 小数点以下の桁数が混ざった列 |
 | [docs-rules/pck-007](custom-rules/pck-007.js) | PCK-007 | 「〜が問題である」とその活用形 |

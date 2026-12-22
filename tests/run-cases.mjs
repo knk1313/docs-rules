@@ -13,6 +13,7 @@
 // 情報文字列の末尾に「body」を付けた例（「markdown ok body」）は、IssueやPRの本文として score.mjs に --body を付けて検査する。
 // 「paper」を付けた例（「markdown ok paper」）は、論文として --paper を付けて検査する。
 // 「markdown」の代わりに「latex」と書いた例（「latex ng」）は、LaTeXの原稿（.tex）として検査する。
+// 「text」と書いた例（「text ok」）は、プレーンテキスト（.txt）として検査する。
 //
 // 文書の中の「{{U+XXXX}}」は、その文字に置き換える。行末の空白や見えない文字を、ケースのファイルにそのまま書かないため。
 //
@@ -64,7 +65,7 @@ function loadCases() {
         id = heading[1];
         continue;
       }
-      const open = lines[i].match(/^(`{3,}|~{3,})(markdown|latex) (ng|ok)(?: (body|paper))?\s*$/);
+      const open = lines[i].match(/^(`{3,}|~{3,})(markdown|latex|text) (ng|ok)(?: (body|paper))?\s*$/);
       if (!open) continue;
       const fence = open[1];
       const body = [];
@@ -76,7 +77,7 @@ function loadCases() {
         j += 1;
       }
       const text = `${body.join("\n")}\n`.replace(/\{\{U\+([0-9A-F]{4,6})\}\}/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)));
-      cases.push({ id, kind: open[3], mode: open[4] ?? "", extension: open[2] === "latex" ? "tex" : "md", text, source: `${name}:${i + 1}` });
+      cases.push({ id, kind: open[3], mode: open[4] ?? "", extension: { markdown: "md", latex: "tex", text: "txt" }[open[2]], text, source: `${name}:${i + 1}` });
       i = j;
     }
   }

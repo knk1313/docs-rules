@@ -50,6 +50,18 @@ function captionOf(block, kind) {
 }
 
 /**
+ * 画像1枚だけの段落で、代替テキストが「図1：」の形なら、その段落を図のキャプションとして返す。
+ * Pandocなどは、この形の画像の代替テキストを図の下のキャプションにする。
+ */
+function altCaptionOf(block) {
+  if (block?.type !== "Paragraph") return null;
+  const [image, ...rest] = block.children.filter((c) => c.type !== "Str" || c.value.trim() !== "");
+  if (image?.type !== "Image" || rest.length > 0) return null;
+  const m = (image.alt ?? "").match(CAPTION);
+  return m && m[1] === "図" ? { kind: "図", number: m[2], node: block } : null;
+}
+
+/**
  * 図と表を文書の順に取り出し、隣のキャプションと組にする。
  * 返す値は { kind, node, caption, side } の配列。side は、キャプションが図表の上（"above"）か下（"below"）か。
  * 図が続けて並び、最後の図の下にだけキャプションがあるときは、並んだ図を一つの図とみなす。
@@ -62,12 +74,12 @@ function collectFloats(document) {
     const kind = blocks[i].type === "Table" ? "表" : isFigure(blocks[i]) ? "図" : null;
     if (!kind) continue;
     const first = i;
-    if (kind === "図") while (!captionOf(blocks[i], "図") && isFigure(blocks[i + 1])) i += 1;
+    if (kind === "図") while (!captionOf(blocks[i], "図") && !altCaptionOf(blocks[i]) && isFigure(blocks[i + 1])) i += 1;
     const above = captionOf(blocks[first - 1], kind);
     const below = captionOf(blocks[i], kind) ?? captionOf(blocks[i + 1], kind);
     const freeAbove = above && !used.has(above.node) ? above : null;
-    // 図は下、表は上のキャプションを先に見る
-    const caption = kind === "図" ? (below ?? freeAbove) : (freeAbove ?? below);
+    // 図は下、表は上のキャプションを先に見る。代替テキストは、段落のキャプションがないときだけ使う
+    const caption = kind === "図" ? (below ?? freeAbove ?? altCaptionOf(blocks[i])) : (freeAbove ?? below);
     if (caption) used.add(caption.node);
     floats.push({ kind, node: blocks[first], caption, side: caption && caption === freeAbove ? "above" : "below" });
   }

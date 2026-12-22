@@ -75,14 +75,18 @@ const MAJORITY_SHARE = 0.7;
  *
  * groups は { name, collect(text) } の配列。collect は Str の文字列を受け取り、[{ index, form }] を返す。
  * form は、そろえる形の文字列そのもの（置き換えにそのまま使う）。
+ * outside は、指摘も数えることもしないノードの種類（省略できる。例：["BlockQuote"]）。
  */
-function consistencyRule(groups) {
+function consistencyRule(groups, { outside = [] } = {}) {
   return fixable(function (context) {
     const { Syntax, RuleError, report, getSource, fixer, locator } = context;
+    const tracker = trackInside(Syntax, outside);
     // グループごとの出現箇所（{ node, index, form }）
     const found = groups.map(() => []);
     return {
+      ...tracker.handlers,
       [Syntax.Str](node) {
+        if (tracker.inside()) return;
         const text = getSource(node);
         groups.forEach((group, g) => {
           for (const { index, form } of group.collect(text)) found[g].push({ node, index, form });

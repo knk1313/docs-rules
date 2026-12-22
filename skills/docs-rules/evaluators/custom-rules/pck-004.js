@@ -1,6 +1,7 @@
 "use strict";
 // PCK-004 4桁以上の数値は、3桁ごとにカンマで区切る。
 // 英字や記号に続く数字（「GPT4096」「arXiv:2301」「2024-01」）、数式（$〜$）、リンクの文言、参考文献の節は見ない。
+// 引用ブロックの中は、原文を変えないため見ない。
 // 1800〜2099は年とみなし、直後に数える語（「件」「語」など）があるときだけ指摘する。
 
 const { fixable } = require("../lib/rule-helpers.js");
@@ -31,7 +32,7 @@ function reporter(context) {
             report(node, new RuleError(`「${m[0]}」は「${to}」と書く`, { padding: locator.range(range), fix: fixer.replaceTextRange(range, to) }));
           }
         },
-        (node) => references.has(node) || node.type === Syntax.Link
+        (node) => references.has(node) || node.type === Syntax.Link || node.type === Syntax.BlockQuote
       );
     },
   };
