@@ -35,6 +35,7 @@ node skills/docs-rules/evaluators/lookup.mjs --violations <score.mjsの出力の
 - `--paper`を付けると、論文として検査する。ほかのルールに、論文だけのルール（[rules/paper.md](../rules/paper.md)）を足す。参考文献の節では表記と文体の指摘（`NOT-`、`GRM-`、`FW-`）を外し、図表のキャプションには句点を求めない。渡したすべての文書に効く
 - 拡張子が`.tex`の文書は、LaTeXの原稿として検査する。扱いは「[LaTeX](#latex)」に書く
 - 拡張子が`.txt`（大文字も同じ）の文書は、Markdown記法のルール（`MKD-`）を検査しない
+- ほかの文書は、拡張子に関わらずMarkdownとして検査する。文書のあるリポジトリのmarkdownlintの設定（`.markdownlint.json`など）は使わない
 
 ### パッケージの入れ方
 

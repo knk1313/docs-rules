@@ -51,6 +51,9 @@ jobs:
       # スキルの置き場所がシンボリックリンクでも、lookup.mjsが節を出すかを確かめる
       - name: リンク経由のlookup.mjsの検査
         run: node tests/check-lookup-symlink.mjs
+      # 文書の名前や置き場所が変わっても、score.mjsが同じ違反を返すかを確かめる
+      - name: 文書の名前と置き場所の検査
+        run: node tests/check-score-paths.mjs
 
   # スキルを変えたのに plugin.json の version がそのままだと、使う人に届かないため
   version:
