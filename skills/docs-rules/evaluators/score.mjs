@@ -10,6 +10,7 @@
 // --paper は、論文として採点する。「適用：論文」と書いたルール（rules/paper.md）を、ほかのルールに足して検査する。
 // どちらも、渡したすべての文書に効く。
 // 拡張子が .txt の文書（大文字小文字を問わない）はMarkdownではないため、Markdownの記法のルール（MKD-）を検査しない。
+// .txt と .tex のほかは、拡張子に関わらずMarkdownとして読む。文書のあるリポジトリの markdownlint の設定は使わない。
 // 拡張子が .tex の文書は、LaTeXの原稿として読む。--paper がなくても論文として検査し、markdownlint は使わない（lib/latex.mjs）。
 // Node.js の標準モジュールだけで書き、利用者に npm install を求めない。
 //
@@ -449,58 +450,53 @@ function withGrade(violation, rule) {
 }
 
 /**
- * markdownlint-cli2 を実行し、結果を docs-rules の形に直して各文書の violations に足す。
- * 文書のあるディレクトリで、ファイル名だけを渡して起動する。同じディレクトリの文書は1回の起動にまとめる。
+ * markdownlint-cli2 を1回だけ起動してすべての文書を採点し、結果を docs-rules の形に直して各文書の violations に足す。
+ * 文書の写しを置いた dir で、ファイル名だけを渡して起動する。markdownlint-cli2 は起動した場所にある設定（.markdownlint.json など）も
+ * 読むため、文書のあるディレクトリで起動すると、そのリポジトリの設定が docs-rules の設定に重なる。
  * body が真なら、IssueやPRの本文として採点し、MD041（文書が見出し1で始まらない）を違反にしない。
  * 本文の題名は別の欄にあり、テンプレートの見出しが「##」から始まるため。
  */
-function runMarkdownlint(docs, packagesDir, ruleIndex, { body = false } = {}) {
-  const byDir = new Map();
-  for (const doc of docs) {
-    const dir = dirname(doc.file);
-    if (!byDir.has(dir)) byDir.set(dir, new Map());
-    byDir.get(dir).set(basename(doc.file), doc);
+function runMarkdownlint(docs, dir, packagesDir, ruleIndex, { body = false } = {}) {
+  if (docs.length === 0) return;
+  const byName = new Map(docs.map((doc) => [basename(doc.file), doc]));
+  const args = [
+    "--config",
+    join(EVALUATORS_DIR, "docs-rules.markdownlint-cli2.jsonc"),
+    // グロブとして読ませないため、「:」を付けて文字どおりのパスとして渡す
+    ...[...byName.keys()].map((name) => `:${name}`),
+  ];
+  const result = runBin(packagesDir, "markdownlint-cli2", args, dir);
+  if (result.status !== 0 && result.status !== 1) {
+    throw new Error(`markdownlint-cli2 を実行できなかった: ${(result.stderr || result.error?.message || "").trim().split("\n")[0]}`);
   }
-  for (const [dir, byName] of byDir) {
-    const args = [
-      "--config",
-      join(EVALUATORS_DIR, "docs-rules.markdownlint-cli2.jsonc"),
-      // 「#」や「!」で始まる名前をグロブとして読ませないため、「:」を付けて文字どおりのパスとして渡す
-      ...[...byName.keys()].map((name) => `:${name}`),
-    ];
-    const result = runBin(packagesDir, "markdownlint-cli2", args, dir);
-    if (result.status !== 0 && result.status !== 1) {
-      throw new Error(`markdownlint-cli2 を実行できなかった: ${(result.stderr || result.error?.message || "").trim().split("\n")[0]}`);
-    }
-    for (const raw of (result.stderr || "").split("\n")) {
-      const m = raw.match(/^(.+?):(\d+)(?::(\d+))? (?:error|warning) (MD\d{3})\/\S+ (.+)$/);
-      if (!m) continue;
-      const [, name, lineNo, column, md, description] = m;
-      if (body && md === "MD041") continue;
-      const doc = byName.get(name);
-      if (!doc) throw new Error(`markdownlint-cli2 の結果の文書を見分けられなかった: ${name}`);
-      const checker = `markdownlint：${md}`;
-      const ids = ruleIndex.checkers.get(checker);
-      const ruleId = ids ? ids[0] : null;
-      const rule = ruleId ? ruleIndex.rules.get(ruleId) : null;
-      const text = lineText(doc.lines, Number(lineNo));
-      if (md === "MD034" && column && isExampleEmail(text, Number(column) - 1)) continue;
-      doc.violations.push(
-        withGrade(
-          {
-            rule_id: ruleId,
-            line: Number(lineNo),
-            column: column ? Number(column) : 1,
-            excerpt: column ? text.slice(Number(column) - 1, Number(column) + 19) : text.slice(0, 20),
-            fix: rule ? rule.summary : description,
-            message: description,
-            judge: "機械",
-            checker,
-          },
-          rule
-        )
-      );
-    }
+  for (const raw of (result.stderr || "").split("\n")) {
+    const m = raw.match(/^(.+?):(\d+)(?::(\d+))? (?:error|warning) (MD\d{3})\/\S+ (.+)$/);
+    if (!m) continue;
+    const [, name, lineNo, column, md, description] = m;
+    if (body && md === "MD041") continue;
+    const doc = byName.get(name);
+    if (!doc) throw new Error(`markdownlint-cli2 の結果の文書を見分けられなかった: ${name}`);
+    const checker = `markdownlint：${md}`;
+    const ids = ruleIndex.checkers.get(checker);
+    const ruleId = ids ? ids[0] : null;
+    const rule = ruleId ? ruleIndex.rules.get(ruleId) : null;
+    const text = lineText(doc.lines, Number(lineNo));
+    if (md === "MD034" && column && isExampleEmail(text, Number(column) - 1)) continue;
+    doc.violations.push(
+      withGrade(
+        {
+          rule_id: ruleId,
+          line: Number(lineNo),
+          column: column ? Number(column) : 1,
+          excerpt: column ? text.slice(Number(column) - 1, Number(column) + 19) : text.slice(0, 20),
+          fix: rule ? rule.summary : description,
+          message: description,
+          judge: "機械",
+          checker,
+        },
+        rule
+      )
+    );
   }
 }
 
@@ -590,10 +586,11 @@ function isMarkdownNotation(violation) {
 }
 
 /**
- * textlint に渡す文書を返す。textlint は「.TXT」のように大文字を含む拡張子を読み飛ばすため、
- * 小文字の拡張子で写しを作る。指摘は元の文書の violations に足す。
+ * textlint と markdownlint に渡す写しを作る。指摘は元の文書の violations に足す。
+ * textlint は「[ ]」などを含むパスをグロブとして読み、node_modules の中や、知らない拡張子（.MD、.mdx など）の文書を読み飛ばすため、
+ * 元のパスでは渡さない。
  */
-function textlintTarget(doc, file) {
+function copyTarget(doc, file) {
   writeFileSync(file, doc.source);
   return { ...doc, file };
 }
@@ -671,12 +668,11 @@ async function main() {
   let workDir = null;
   try {
     const packagesDir = ensurePackages();
-    const needsCopy = (doc) => doc.txt && !doc.file.endsWith(".txt");
-    if (texDocs.length > 0 || markdownDocs.some(needsCopy)) workDir = mkdtempSync(join(tmpdir(), "docs-rules-work-"));
-    const extracted = texDocs.map((doc, i) => extractText(doc, join(workDir, `${i}.md`)));
-    const targets = markdownDocs.map((doc, i) => (needsCopy(doc) ? textlintTarget(doc, join(workDir, `${i}.txt`)) : doc));
+    workDir = mkdtempSync(join(tmpdir(), "docs-rules-work-"));
+    const extracted = texDocs.map((doc, i) => extractText(doc, join(workDir, `tex-${i}.md`)));
+    const targets = markdownDocs.map((doc, i) => copyTarget(doc, join(workDir, `${i}.${doc.txt ? "txt" : "md"}`)));
     await runTextlint([...targets, ...extracted], packagesDir, ruleIndex);
-    runMarkdownlint(markdownDocs, packagesDir, ruleIndex, { body: args.body });
+    runMarkdownlint(targets, workDir, packagesDir, ruleIndex, { body: args.body });
     const projects = loadProjects(texDocs);
     texDocs.forEach((doc, i) => {
       doc.violations = [...restorePositions(extracted[i], ruleIndex), ...runLatex(doc, projects.get(doc), ruleIndex)];
