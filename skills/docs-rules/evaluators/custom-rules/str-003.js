@@ -26,8 +26,8 @@ function reporter(context) {
           if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) continue;
           const actual = WEEKDAYS[date.getUTCDay()];
           if (actual === m[4]) continue;
-          // 曜日の1字だけを置き換える
-          const at = m.index + m[0].lastIndexOf(m[4]);
+          // 開き括弧の直後の、曜日の1字だけを置き換える。「（日曜日）」では、最後の「日」が曜日ではない
+          const at = m.index + m[0].search(/[（(]/) + 1;
           report(
             node,
             new RuleError(`${year}年${month}月${day}日は${actual}曜日`, {

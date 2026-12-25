@@ -654,7 +654,8 @@ async function main() {
     }
     let source;
     try {
-      source = readFileSync(file, "utf8");
+      // 先頭のBOMは外す。textlint はBOMを数えない位置を返すため、残すと該当箇所と直し方が1字ずれる
+      source = readFileSync(file, "utf8").replace(/^\uFEFF/, "");
     } catch (e) {
       process.stderr.write(`文書を読めない: ${arg}（${e.code ?? e.message}）\n`);
       return EXIT_USAGE;
