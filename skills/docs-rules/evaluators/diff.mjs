@@ -59,8 +59,12 @@ const CERTAINTY_WORDS = [
   "全て",
 ];
 
+// 否定の語幹の最後の字を、活用の「ア段」にそろえる対応。「読み（ません）」「読ま（ない）」、「せ（ず）」「し（ない）」を同じ語と数えるため
+const NEGATION_STEM = { い: "わ", き: "か", ぎ: "が", し: "さ", せ: "さ", ち: "た", に: "な", び: "ば", み: "ま", り: "ら" };
+
 /**
- * 種類ごとの、語の取り出し方。extract は正規化した1行を受け取り、語の配列を返す。
+ * 種類ごとの、語の取り出し方。pattern で正規化した1行から語を取り出し、map で語の形をそろえる。
+ * key は、同じ語かを比べるときの形を返す（省略すると語そのもの）。出力の語には使わない。
  * 日付と時刻は、数値より先に取り出して行から消す。日付の数字を、数値として二重に数えないため。
  */
 const CATEGORIES = [
@@ -77,9 +81,12 @@ const CATEGORIES = [
   },
   {
     name: "否定",
-    // 否定の形の前の2字を語幹として残し、「しません」と「しない」、「しなかった」を同じ語にする
-    pattern: /([一-龯々ぁ-んァ-ヺー]{0,2}?)(?:ないで|なかった|なくて|なければ|ません(?:でした)?|ない|なく|ず(?=[、。にとも]))/g,
+    // 否定の形の前の2字を語幹として残し、「しません」と「しない」、「しなかった」を同じ語にする。
+    // 「ありません」は「ない」の敬体なので、「あり」を語幹に入れない。「必ず」「はず」「まず」の「ず」は否定に数えない
+    pattern:
+      /([一-龯々ぁ-んァ-ヺー]{0,2}?)(?:(?:あり)?ません(?:でした)?|ないで|なかった|なくて|なければ|ない|なく|(?<!必|は|(?<![一-龯々])ま)ず(?=[、。にとも]))/g,
     map: (m, stem) => `${stem}ない`,
+    key: (word) => word.replace(/.(?=ない$)/, (c) => NEGATION_STEM[c] ?? c),
   },
   {
     name: "確度",
@@ -91,7 +98,7 @@ const CATEGORIES = [
   },
 ];
 
-/** 文書から、種類ごとに { 語: [行番号...] } を作る。 */
+/** 文書から、種類ごとに { 比べる形: { word: 語, lines: [行番号...] } } を作る。 */
 function collect(source) {
   const result = CATEGORIES.map(() => new Map());
   source.split(/\r?\n/).forEach((raw, i) => {
@@ -99,8 +106,9 @@ function collect(source) {
     CATEGORIES.forEach((category, c) => {
       for (const m of line.matchAll(category.pattern)) {
         const word = category.map ? category.map(m[0], m[1] ?? "") : m[0];
-        if (!result[c].has(word)) result[c].set(word, []);
-        result[c].get(word).push(i + 1);
+        const key = category.key ? category.key(word) : word;
+        if (!result[c].has(key)) result[c].set(key, { word, lines: [] });
+        result[c].get(key).lines.push(i + 1);
       }
       if (category.consume) line = line.replace(category.pattern, " ");
     });
@@ -112,12 +120,12 @@ function collect(source) {
 function compare(before, after) {
   const removed = [];
   const added = [];
-  for (const [word, lines] of before) {
-    const n = (after.get(word) ?? []).length;
+  for (const [key, { word, lines }] of before) {
+    const n = after.get(key)?.lines.length ?? 0;
     if (lines.length > n) removed.push({ word, count: lines.length - n, lines_before: lines });
   }
-  for (const [word, lines] of after) {
-    const n = (before.get(word) ?? []).length;
+  for (const [key, { word, lines }] of after) {
+    const n = before.get(key)?.lines.length ?? 0;
     if (lines.length > n) added.push({ word, count: lines.length - n, lines_after: lines });
   }
   return { removed, added };
