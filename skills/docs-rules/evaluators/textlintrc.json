@@ -4,6 +4,7 @@
       "sentence-length": { "max": 100 },
       "max-comma": false,
       "max-ten": { "max": 3 },
+      "no-doubled-joshi": { "min_interval": 1, "allow": ["も"] },
       "max-kanji-continuous-len": { "max": 6, "allow": ["文化審議会建議", "文化審議会答申"] },
       "no-mix-dearu-desumasu": false,
       "arabic-kanji-numbers": false,
