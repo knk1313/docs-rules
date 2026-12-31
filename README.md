@@ -164,6 +164,7 @@ docs-rules/
 | [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)、[coji/natural-japanese](https://github.com/coji/natural-japanese)、[isamu/lab](https://github.com/isamu/lab)のchaff | MIT | 考え方を参考にし、文章は写さずに書き直しています。FW-003、NOT-038、NOT-039、MKD-015、STR-001〜STR-003に使います |
 | [enunun/system-development-skills](https://github.com/enunun/system-development-skills)のdocumentation-guidelines | MIT | 考え方を参考にし、文章は写さずに書き直しています。`guides/`のWRT-001、WRT-022、WRT-023に使います |
 | [「AIくささ」の指摘まとめ 2026年版](https://qiita.com/piijey/items/5e60a15028b305d2f285)（piijey、Qiita） | 記事に記載なし | 考え方だけを参考にし、文章と例は自分で書いています。`guides/`のWRT-024〜WRT-027に使います |
+| [AnIT012/nihongo](https://github.com/AnIT012/nihongo) | MIT | 考え方を参考にし、文章は写さずに書き直しています。`guides/`のWRT-002、WRT-024、WRT-027〜WRT-029、DOC-011に使います |
 
 - 上の資料の作成元は、本リポジトリの作成や内容に関わっていません。本リポジトリのルールは、作成元の見解を示すものではありません
 - CC BY-SA 4.0の資料（CommonMark Spec）は、考え方の参照にとどめ、文章をリポジトリに置きません
