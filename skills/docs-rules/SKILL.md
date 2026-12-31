@@ -16,7 +16,8 @@ Do not read `rules/` (machine-checked rules), `guides/` (judgment-based guidelin
 Avoid patterns common in generated text that machines detect poorly.
 
 - Put the conclusion first. No preamble such as 「本稿では」, no summary of the body at the end (WRT-003, WRT-007)
-- Make one point per sentence (WRT-008)
+- Make one point per sentence (WRT-008), but do not chop related content into fragments; join cause and result (WRT-029)
+- Do not invent facts, reasons, or promises that were not given. Mark a missing value as 「【日時】」, and ask the user when the content itself is missing (WRT-028)
 - Fit the length and structure of sections to the content; do not repeat the same pattern 3 times in a row (WRT-005)
 - Write cause and history as prose; use bullets only for independent items (WRT-006)
 - Do not negate something nobody said (「AではなくB」), or list 3 items just for rhythm (WRT-018, WRT-019)
@@ -29,8 +30,8 @@ Avoid patterns common in generated text that machines detect poorly.
 - When a format or template is specified, follow it exactly; add no headings or content unless instructed (WRT-001)
 - After a fact or an example, do not restate its point or add its significance (「〜を浮き彫りにしている」) (WRT-025)
 - Make the person or thing that acts the subject, and write actions as verbs, not as abstract nouns (WRT-026)
-- Use terms established in the field, not literal translations from English or coined words (WRT-027)
-- When revising, do not add content absent from the original or change the degree of certainty (WRT-002). Fix only the places with a problem, and do not swap one stock pattern for another (WRT-024)
+- Use terms established in the field, not literal translations from English or coined words. Do not turn established loanwords into native Japanese words (「ブランチ」→「枝」) (WRT-027)
+- When revising, do not add content absent from the original, or change the degree of certainty or obligation (必須, 推奨, 任意) (WRT-002). Fix only the places with a problem and within the requested scope, and do not swap one stock pattern for another (WRT-024)
 
 Also avoid the violations the checks often report.
 
@@ -58,6 +59,7 @@ node <スキルのディレクトリ>/evaluators/lookup.mjs DOC-002
 - DOC-008 IssueとPR
 - DOC-009 リリースノートと変更履歴
 - DOC-010 論文 (also read `guides/paper.md` through)
+- DOC-011 障害と事故の報告
 
 The same command shows any key point in detail (example: `lookup.mjs WRT-005 WRT-018`).
 
