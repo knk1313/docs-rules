@@ -81,6 +81,7 @@
 | documentation-guidelines | [enunun/system-development-skills](https://github.com/enunun/system-development-skills)の`skills/documentation-guidelines/SKILL.md`（コミット7982b97、2026年12月13日） | 項目の番号（例：`6`） |
 | 「AIくささ」の指摘まとめ | piijey[「AIくささ」の指摘まとめ 2026年版](https://qiita.com/piijey/items/5e60a15028b305d2f285)（Qiita、2026年12月30日） | 見出しの名前（例：`` `修正の難しさ` ``） |
 | nihongo | [AnIT012/nihongo](https://github.com/AnIT012/nihongo)（コミットd9b377c、2026年12月30日） | `nihongo/`からのファイルと、節の名前か番号（例：`` `references/review.md` 直す深さ ``） |
+| 生成した記事の見直し | AIが下書きした記事を読み返し、不自然な箇所を挙げた記録（2027年1月1日。公開された資料ではない） | 書かない |
 | 論文執筆のチェックリスト | 論文の執筆で使うチェックリスト（2026年12月22日に受け取った版。公開された資料ではない） | 章の名前（例：`評価実験`） |
 
 『公用文作成の考え方』、国語審議会の審議経過報告、『敬語の指針』から書き直したルールは、文化庁の資料を基に編集・加工したものである。これらの資料は文部科学省ウェブサイト利用規約に従う。yomiyasu、natural-japanese、chaff、documentation-guidelines、nihongoは、どれもMITライセンスで公開されている。docs-rulesはその考え方を参考にし、文章は写さずに書き直した。「AIくささ」の指摘まとめには利用条件の記載がないため、考え方だけを参考にし、文章と例は写していない。デジタル庁デザインシステムから書き直したルールは、同資料を基に編集・加工したものである。同資料は公共データ利用規約（PDL1.0）に従う。

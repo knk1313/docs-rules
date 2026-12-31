@@ -91,7 +91,7 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
 | `violations[].line`、`column` | 該当箇所の行と桁（1始まり） |
 | `violations[].excerpt` | 該当箇所の文字列 |
 | `violations[].fix` | 直し方。ツールが修正候補を返したときは`「A」→「B」`の形、返さないときはルールの見出しの要約 |
-| `violations[].message` | 判定手段のメッセージ。多数派にそろえるルール（NOT-044、NOT-045）は、形ごとの数と多い方の割合をここに書く |
+| `violations[].message` | 判定手段のメッセージ。「〜」と「～」の混在（NOT-045）は、形ごとの数と多い方の割合をここに書く |
 | `violations[].judge` | 判定の方法。機械で判定したルールだけを検査するため、常に「機械」 |
 | `violations[].checker` | 判定手段（`textlint：<ルール名>`、`markdownlint：MD0xx`、`latex：pck-0xx`） |
 | `violations[].severity` | ルールの重要度（「誤り」か「推奨」）。対応するルールがない指摘は`null` |
@@ -127,13 +127,13 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
 | [docs-rules/mkd-011](custom-rules/mkd-011.js) | MKD-011 | 空白だけの代替テキスト |
 | [docs-rules/mkd-015](custom-rules/mkd-015.js) | MKD-015 | 太字のラベルとコロンで始まる段落。箇条書の項目は見ない |
 | [docs-rules/not-002](custom-rules/not-002.js) | NOT-002 | 全角の「．」「，」。数字に挟まれたものは小数点と桁区切りとみなし、半角に直す候補を返す |
-| [docs-rules/not-003](custom-rules/not-003.js) | NOT-003 | no-exclamation-question-markが拾わない「‼」「⁉」「⁈」「⁇」 |
+| [docs-rules/not-003](custom-rules/not-003.js) | NOT-003 | 和文の直後の半角の「!」「?」と、「‼」「⁉」「⁈」「⁇」。全角に直す候補を返す |
 | [docs-rules/not-023](custom-rules/not-023.js) | NOT-023 | 全角スペースと、読点や句点の直後の半角スペース |
 | [docs-rules/not-038](custom-rules/not-038.js) | NOT-038 | 本文の「—」「―」「─」「━」 |
 | [docs-rules/not-039](custom-rules/not-039.js) | NOT-039 | 見出しの外の絵文字。「©」「®」「™」「ℹ」「‼」「⁉」と矢印は除く |
 | [docs-rules/not-041](custom-rules/not-041.js) | NOT-041 | 同じ片仮名の語の、語末の「ー」のある形とない形。ない形に「ー」を足す候補を返す |
-| [docs-rules/not-044](custom-rules/not-044.js) | NOT-044 | 和文の中の丸括弧とコロンの、全角と半角のうち少ない方。中が1字の括弧（「(イ)」）と引用の中は数えない |
-| [docs-rules/not-045](custom-rules/not-045.js) | NOT-045 | 「〜」と「～」のうち少ない方 |
+| [docs-rules/not-044](custom-rules/not-044.js) | NOT-044 | 和文の中の半角の丸括弧、コロン、セミコロン。全角に直す候補を返す。中が1字の括弧（「(イ)」）と引用の中は見ない |
+| [docs-rules/not-045](custom-rules/not-045.js) | NOT-045 | 範囲を示す半角の「~」と、「〜」と「～」のうち少ない方 |
 | [docs-rules/str-001](custom-rules/str-001.js) | STR-001 | 「〜について」「〜に関して」で終わる見出し |
 | [docs-rules/str-002](custom-rules/str-002.js) | STR-002 | 「次のN点」の数と、直後の箇条書にある項目の数の食い違い |
 | [docs-rules/str-003](custom-rules/str-003.js) | STR-003 | 年の入った日付と、括弧で添えた曜日の食い違い。正しい曜日を候補として返す |
