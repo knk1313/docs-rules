@@ -163,6 +163,7 @@ docs-rules/
 | [敬語の指針](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/keigo_tosin.pdf)（文化審議会答申、平成19年2月2日） | [文部科学省ウェブサイト利用規約](https://www.mext.go.jp/b_menu/1351168.htm)（CC BY 4.0互換） | 文化庁の資料を基に、自分の文章で書き直して編集・加工しています。GRM-020とGRM-021に使います |
 | [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)、[coji/natural-japanese](https://github.com/coji/natural-japanese)、[isamu/lab](https://github.com/isamu/lab)のchaff | MIT | 考え方を参考にし、文章は写さずに書き直しています。FW-003、NOT-038、NOT-039、MKD-015、STR-001〜STR-003に使います |
 | [enunun/system-development-skills](https://github.com/enunun/system-development-skills)のdocumentation-guidelines | MIT | 考え方を参考にし、文章は写さずに書き直しています。`guides/`のWRT-001、WRT-022、WRT-023に使います |
+| [「AIくささ」の指摘まとめ 2026年版](https://qiita.com/piijey/items/5e60a15028b305d2f285)（piijey、Qiita） | 記事に記載なし | 考え方だけを参考にし、文章と例は自分で書いています。`guides/`のWRT-024〜WRT-027に使います |
 
 - 上の資料の作成元は、本リポジトリの作成や内容に関わっていません。本リポジトリのルールは、作成元の見解を示すものではありません
 - CC BY-SA 4.0の資料（CommonMark Spec）は、考え方の参照にとどめ、文章をリポジトリに置きません

@@ -27,7 +27,10 @@ Avoid patterns common in generated text that machines detect poorly.
 - Use one word per concept throughout the document (WRT-023)
 - Write for a reader who never saw the conversation. Do not mention the request or instructions (「ご要望に合わせ」), and include the user's illustrative examples only when the document needs them (WRT-022)
 - When a format or template is specified, follow it exactly; add no headings or content unless instructed (WRT-001)
-- When revising, do not add content absent from the original or change the degree of certainty (WRT-002)
+- After a fact or an example, do not restate its point or add its significance (「〜を浮き彫りにしている」) (WRT-025)
+- Make the person or thing that acts the subject, and write actions as verbs, not as abstract nouns (WRT-026)
+- Use terms established in the field, not literal translations from English or coined words (WRT-027)
+- When revising, do not add content absent from the original or change the degree of certainty (WRT-002). Fix only the places with a problem, and do not swap one stock pattern for another (WRT-024)
 
 Also avoid the violations the checks often report.
 
