@@ -132,7 +132,7 @@ textlintとmarkdownlint-cli2は、初回の実行で`score.mjs`が自分で入�
 | [docs-rules/not-038](custom-rules/not-038.js) | NOT-038 | 本文の「—」「―」「─」「━」 |
 | [docs-rules/not-039](custom-rules/not-039.js) | NOT-039 | 見出しの外の絵文字。「©」「®」「™」「ℹ」「‼」「⁉」と矢印は除く |
 | [docs-rules/not-041](custom-rules/not-041.js) | NOT-041 | 同じ片仮名の語の、語末の「ー」のある形とない形。ない形に「ー」を足す候補を返す |
-| [docs-rules/not-044](custom-rules/not-044.js) | NOT-044 | 和文の中の半角の丸括弧、コロン、セミコロン。全角に直す候補を返す。中が1字の括弧（「(イ)」）と引用の中は見ない |
+| [docs-rules/not-044](custom-rules/not-044.js) | NOT-044 | 和文の中の半角の丸括弧、コロン、セミコロン。全角に直す候補を返す。1字の括弧（「(イ)」）と引用とURLの中は見ない |
 | [docs-rules/not-045](custom-rules/not-045.js) | NOT-045 | 範囲を示す半角の「~」と、「〜」と「～」のうち少ない方 |
 | [docs-rules/str-001](custom-rules/str-001.js) | STR-001 | 「〜について」「〜に関して」で終わる見出し |
 | [docs-rules/str-002](custom-rules/str-002.js) | STR-002 | 「次のN点」の数と、直後の箇条書にある項目の数の食い違い |

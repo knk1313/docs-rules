@@ -2,12 +2,12 @@
 // NOT-044 和文の中の括弧、コロン、セミコロンは、全角で書く。
 // 半角の丸括弧は、開き括弧の直前か括弧の中に和文の文字があるものを、対にして指摘する。
 // 「Node.js (v18)」「f(x)を求める」のような欧文の中の括弧は指摘しない。
-// 相手の括弧が同じ文字列にないもの（中にリンクやコードがあるもの）は、隣に和文の文字があるものを指摘する。
+// 中にリンクやコードがあっても、段落の中で対にする。相手の括弧が段落にないものは、隣に和文の文字があるものを指摘する。
 // 中が1字の括弧（「Ⅱ5ウ(イ)」「句点(。)」）は、項目番号や記号の書き方のため指摘しない。
-// コロンとセミコロンは、直前が和文の文字のもの（「項目:説明」）だけを指摘する。
+// コロンとセミコロンは、直前が和文の文字のもの（「項目:説明」「**項目**: 説明」）だけを指摘する。URLの中の記号は見ない。
 // 引用ブロックの中の記号は、原文を変えないため指摘しない。英文の中の記号も指摘しない。
 
-const { JAPANESE, replaceRule } = require("../lib/rule-helpers.js");
+const { JAPANESE, OPAQUE, replaceRule } = require("../lib/rule-helpers.js");
 
 const isJapanese = (text) => JAPANESE.test(text ?? "");
 
@@ -35,7 +35,7 @@ function findParentheses(text) {
       }
       const open = stack.pop();
       const inner = text.slice(open + 1, i);
-      if ([...inner].length === 1) continue;
+      if (inner !== OPAQUE && [...inner].length === 1) continue;
       // 片方だけが全角の対は、半角の方を必ず指摘する
       const mixed = (text[open] === "（") !== (text[i] === "）");
       if (!mixed && !isJapanese(text[open - 1]) && !isJapanese(inner)) continue;
