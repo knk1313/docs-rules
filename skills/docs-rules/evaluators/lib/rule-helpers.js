@@ -63,6 +63,43 @@ function patternRule({ pattern, message, skip, outside = [] }) {
   };
 }
 
+// 和文の文字（漢字、仮名、全角の記号と英数字）
+const JAPANESE = /[　-ヿ㐀-鿿豈-﫿＀-￯]/u;
+
+/** 「!」のように、記号だけをかぎ括弧で囲み、記号そのものを指しているかを見る。 */
+function isQuotedSymbol(text, index, length) {
+  return text[index - 1] === "「" && text[index + length] === "」";
+}
+
+/**
+ * 本文の文字列（Str）の中で、書き方の決まった記号を探し、直し方の候補を付けて指摘するルールを作る。
+ * - find(text)：直す箇所の配列 [{ index, length, to }] を返す。to は直した後の文字列
+ * - outside：中を見ないノードの種類（省略できる。例：["BlockQuote"]）
+ */
+function replaceRule({ find, outside = [] }) {
+  return fixable(function (context) {
+    const { Syntax, RuleError, report, getSource, fixer, locator } = context;
+    const tracker = trackInside(Syntax, outside);
+    return {
+      ...tracker.handlers,
+      [Syntax.Str](node) {
+        if (tracker.inside()) return;
+        const text = getSource(node);
+        for (const { index, length, to } of find(text)) {
+          const range = [index, index + length];
+          report(
+            node,
+            new RuleError(`「${text.slice(...range)}」は、全角の「${to}」で書く`, {
+              padding: locator.range(range),
+              fix: fixer.replaceTextRange(range, to),
+            })
+          );
+        }
+      },
+    };
+  });
+}
+
 // 多い方の形が、出てきた数のこの割合に満たないときは、どちらにそろえるかを決めつけない
 const MAJORITY_SHARE = 0.7;
 
@@ -119,4 +156,4 @@ function consistencyRule(groups, { outside = [] } = {}) {
   });
 }
 
-module.exports = { textOf, escapeRegExp, fixable, trackInside, patternRule, consistencyRule, MAJORITY_SHARE };
+module.exports = { textOf, escapeRegExp, fixable, trackInside, patternRule, replaceRule, consistencyRule, isQuotedSymbol, JAPANESE, MAJORITY_SHARE };

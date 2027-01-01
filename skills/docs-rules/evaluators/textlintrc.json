@@ -12,6 +12,7 @@
       "ja-no-weak-phrase": false,
       "ja-no-successive-word": false,
       "ja-unnatural-alphabet": false,
+      "no-exclamation-question-mark": false,
       "ja-no-redundant-expression": { "dictOptions": { "dict6": { "disabled": true } } }
     },
     "preset-jtf-style": {

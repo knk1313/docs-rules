@@ -1,43 +1,62 @@
 "use strict";
-// NOT-044 和文の中の括弧とコロンは、全角と半角のどちらかにそろえる。
-// 和文の中の丸括弧（「（」と「(」、「）」と「)」）とコロン（「：」と「:」）を数え、文書の中で少ない方を指摘する。
-// 半角の記号は、隣に和文の文字があるものだけを数える。「Node.js (v18)」「10:30」のような欧文の中の記号は数えない。
-// 引用ブロックの中の記号は、原文を変えないため、指摘せず数にも入れない。
-// 中が1字の括弧（「Ⅱ5ウ(イ)」「句点(。)」）は、項目番号や記号の書き方のため数えない。
-// 多い方が7割以上なら多い方に直す候補を返し、7割に満たないときは利用者に確かめるよう伝える（lib/rule-helpers.js）。
+// NOT-044 和文の中の括弧、コロン、セミコロンは、全角で書く。
+// 半角の丸括弧は、開き括弧の直前か括弧の中に和文の文字があるものを、対にして指摘する。
+// 「Node.js (v18)」「f(x)を求める」のような欧文の中の括弧は指摘しない。
+// 相手の括弧が同じ文字列にないもの（中にリンクやコードがあるもの）は、隣に和文の文字があるものを指摘する。
+// 中が1字の括弧（「Ⅱ5ウ(イ)」「句点(。)」）は、項目番号や記号の書き方のため指摘しない。
+// コロンとセミコロンは、直前が和文の文字のもの（「項目:説明」）だけを指摘する。
+// 引用ブロックの中の記号は、原文を変えないため指摘しない。英文の中の記号も指摘しない。
 
-const { consistencyRule } = require("../lib/rule-helpers.js");
+const { JAPANESE, replaceRule } = require("../lib/rule-helpers.js");
 
-// 和文の文字（漢字、仮名、全角の記号と英数字）
-const JAPANESE = /[　-ヿ㐀-鿿豈-﫿＀-￯]/u;
+const isJapanese = (text) => JAPANESE.test(text ?? "");
 
 /**
- * 中が1字の括弧（「(イ)」「(3)」「(。)」）かを見る。項目番号やルール名の書き方で、全角と半角が決まっていることが多いため数えない。
- * offset は、括弧の字から中の1字を挟んだ相手の括弧までの距離（開き括弧なら2、閉じ括弧なら-2）。
+ * 英文の中に和文の語を引いただけの文字列（「Write 「〜できる」 (例)」）かを見る。
+ * かぎ括弧と丸括弧の中を除いた残りに、英字があって和文の文字がなければ、英文とみなす。
  */
-function isSingleCharacter(text, i, offset) {
-  const pair = text[i + offset];
-  return pair !== undefined && "()（）".includes(pair) && pair !== text[i];
+function isEnglish(text) {
+  const rest = text.replace(/「[^」]*」|[(（][^()（）]*[)）]/g, "");
+  return /[A-Za-z]{2}/.test(rest) && !/[ぁ-んァ-ヶ㐀-鿿]/u.test(rest);
 }
 
-/** 全角の記号 full と半角の記号 half の出現箇所を返す。半角は、前後のどちらかが和文の文字のものだけ。 */
-function collector(full, half, { before = true, after = true, pairOffset = 0 } = {}) {
-  return (text) => {
-    const out = [];
-    for (let i = 0; i < text.length; i += 1) {
-      if (pairOffset && (text[i] === full || text[i] === half) && isSingleCharacter(text, i, pairOffset)) continue;
-      if (text[i] === full) out.push({ index: i, form: full });
-      else if (text[i] === half && ((before && JAPANESE.test(text[i - 1] ?? "")) || (after && JAPANESE.test(text[i + 1] ?? "")))) {
-        out.push({ index: i, form: half });
+function findParentheses(text) {
+  const out = [];
+  const add = (index) => out.push({ index, length: 1, to: text[index] === "(" ? "（" : "）" });
+  const stack = [];
+  const unpaired = [];
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] === "(" || text[i] === "（") {
+      stack.push(i);
+    } else if (text[i] === ")" || text[i] === "）") {
+      if (stack.length === 0) {
+        unpaired.push(i);
+        continue;
       }
+      const open = stack.pop();
+      const inner = text.slice(open + 1, i);
+      if ([...inner].length === 1) continue;
+      // 片方だけが全角の対は、半角の方を必ず指摘する
+      const mixed = (text[open] === "（") !== (text[i] === "）");
+      if (!mixed && !isJapanese(text[open - 1]) && !isJapanese(inner)) continue;
+      if (text[open] === "(") add(open);
+      if (text[i] === ")") add(i);
     }
-    return out;
-  };
+  }
+  for (const i of [...unpaired, ...stack]) {
+    if ("()".includes(text[i]) && (isJapanese(text[i - 1]) || isJapanese(text[i + 1]))) add(i);
+  }
+  return out;
 }
 
-module.exports = consistencyRule([
-  { name: "開き括弧", collect: collector("（", "(", { pairOffset: 2 }) },
-  { name: "閉じ括弧", collect: collector("）", ")", { pairOffset: -2 }) },
-  // コロンは、前が和文の文字のもの（「項目:説明」）だけを数える
-  { name: "コロン", collect: collector("：", ":", { after: false }) },
-], { outside: ["BlockQuote"] });
+function findColons(text) {
+  return [...text.matchAll(/[:;]/g)]
+    .filter((m) => isJapanese(text[m.index - 1]))
+    .map((m) => ({ index: m.index, length: 1, to: m[0] === ":" ? "：" : "；" }));
+}
+
+module.exports = replaceRule({
+  find: (text) =>
+    isEnglish(text) ? [] : [...findParentheses(text), ...findColons(text)].sort((a, b) => a.index - b.index),
+  outside: ["BlockQuote"],
+});

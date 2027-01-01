@@ -18,6 +18,8 @@ Avoid patterns common in generated text that machines detect poorly.
 - Put the conclusion first. No preamble such as 「本稿では」, no summary of the body at the end (WRT-003, WRT-007)
 - Make one point per sentence (WRT-008), but do not chop related content into fragments; join cause and result (WRT-029)
 - Do not invent facts, reasons, or promises that were not given. Mark a missing value as 「【日時】」, and ask the user when the content itself is missing (WRT-028)
+- For things the writer used or did, write the writer's own results first. If they were not given, ask; do not fill in with reviews or other people's cases (WRT-030)
+- Leave out numbers and calculations the reader will not use to decide or act (WRT-031), and disclaimers that apply to anything (「個人差はありますが」). Keep warnings on safety, cost, and contracts (WRT-032)
 - Fit the length and structure of sections to the content; do not repeat the same pattern 3 times in a row (WRT-005)
 - Write cause and history as prose; use bullets only for independent items (WRT-006)
 - Do not negate something nobody said (「AではなくB」), or list 3 items just for rhythm (WRT-018, WRT-019)
@@ -39,6 +41,7 @@ Also avoid the violations the checks often report.
 - Keep each sentence within 100 characters, with at most 3 「、」 (GRM-022, GRM-023)
 - Do not repeat the same particle within a sentence, or chain 3 or more nouns with 「の」 (GRM-005)
 - No space between full-width and half-width characters. Punctuate with 「。」 and 「、」 (NOT-022, NOT-002)
+- In Japanese text, use full-width 「！」「？」「（）」「：」 and 「〜」 (1時〜2時) (NOT-003, NOT-044, NOT-045). Do not add 「！」 for emphasis
 - Do not run 7 or more kanji together (NOT-040)
 - Write 「〜できる」, not a longer form, and do not attach 「〜を行う」 to action nouns (FW-001, FW-002)
 - Do not start a paragraph with a bold label and a colon (MKD-015)
@@ -90,7 +93,7 @@ Exit codes: 0 no violations, 1 violations, 2 bad arguments (fix them), 3 the too
 
 ## 5. Confirm the majority form
 
-When `message` says 「どちらにそろえるかを利用者に確かめる」 (NOT-044, NOT-045), do not choose a form yourself. Ask the user, showing the count of each form in `message`, then unify and check again. If you cannot ask, leave it and report it under 「残した指摘」.
+When `message` says 「どちらにそろえるかを利用者に確かめる」 (NOT-045), do not choose a form yourself. Ask the user, showing the count of each form in `message`, then unify and check again. If you cannot ask, leave it and report it under 「残した指摘」.
 
 ## 6. Check for differences in meaning (意味の差分を確かめる)
 
